@@ -16,6 +16,9 @@ export function openModal(html, onConfirm, confirmLabel = 'Confirmar') {
   }
 
   $('#nao').onclick = () => dlg.close();
+  dlg.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.onclick = () => dlg.close();
+  });
 
   if (onConfirm) {
     $('#ok').onclick = () => {

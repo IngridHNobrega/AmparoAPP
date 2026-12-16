@@ -1271,6 +1271,46 @@ dialog {
   margin-top: 0;
 }
 
+.sos-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sos-modal-head h2 {
+  margin: 0;
+  color: var(--color-danger-strong);
+}
+
+.modal-close-x {
+  width: 60px;
+  min-width: 60px;
+  height: 60px;
+  min-height: 60px;
+  margin-top: 0;
+  padding: 0;
+  border-radius: 14px;
+  border: 3px solid var(--color-danger-strong);
+  background: var(--color-danger-light);
+  color: var(--color-danger-strong);
+  font-size: 1.75em;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body.modo-idoso .modal-close-x {
+  width: 68px;
+  min-width: 68px;
+  height: 68px;
+  min-height: 68px;
+}
+
 #toast:not(:empty) {
   position: sticky;
   top: 8px;

@@ -593,7 +593,10 @@ const ACOES = {
     S.modo = !S.modo;
   },
   sos: () => openModal(
-    `<h2>Emergência</h2>
+    `<div class="sos-modal-head">
+       <h2>🚨 Emergência</h2>
+       <button type="button" class="modal-close-x" data-close-modal aria-label="Fechar janela de emergência">✕</button>
+     </div>
      <a class="btn sos" href="tel:192">Ligar SAMU 192</a>
      <a class="btn" href="tel:193">Ligar Bombeiros 193</a>
      <a class="btn" href="tel:+5561900000001">Ligar para Carlos (número fictício)</a>
