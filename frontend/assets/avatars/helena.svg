@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Avatar de Dona Helena">
+  <defs>
+    <linearGradient id="bgHelena" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6F4EF"/>
+      <stop offset="100%" stop-color="#BBE2D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#bgHelena)"/>
+  <!-- Coque de cabelo grisalho -->
+  <circle cx="80" cy="34" r="18" fill="#CBD5E1"/>
+  <circle cx="80" cy="34" r="14" fill="#E2E8F0"/>
+  <!-- Ombros e roupa -->
+  <path d="M26 160c4-30 24-44 54-44s50 14 54 44z" fill="#0F4C5C"/>
+  <path d="M64 116l16 18 16-18" fill="#FAF8F5"/>
+  <!-- Pescoço -->
+  <rect x="69" y="96" width="22" height="24" rx="10" fill="#E7B89A"/>
+  <!-- Cabelo base -->
+  <path d="M44 74c0-25 16-40 36-40s36 15 36 40c0 8-2 15-5 20H49c-3-5-5-12-5-20z" fill="#E2E8F0"/>
+  <!-- Rosto -->
+  <ellipse cx="80" cy="76" rx="28" ry="32" fill="#F2C6AA"/>
+  <!-- Franja suave -->
+  <path d="M52 66c6-14 18-20 28-20s22 6 28 20c-8-6-18-9-28-9s-20 3-28 9z" fill="#CBD5E1"/>
+  <!-- Óculos -->
+  <circle cx="68" cy="76" r="10" fill="none" stroke="#0F4C5C" stroke-width="2.8"/>
+  <circle cx="92" cy="76" r="10" fill="none" stroke="#0F4C5C" stroke-width="2.8"/>
+  <line x1="78" y1="76" x2="82" y2="76" stroke="#0F4C5C" stroke-width="2.8"/>
+  <!-- Olhos -->
+  <circle cx="68" cy="76" r="2.6" fill="#1A202C"/>
+  <circle cx="92" cy="76" r="2.6" fill="#1A202C"/>
+  <!-- Bochechas e sorriso acolhedor -->
+  <circle cx="60" cy="86" r="4.5" fill="#E5989B" opacity="0.45"/>
+  <circle cx="100" cy="86" r="4.5" fill="#E5989B" opacity="0.45"/>
+  <path d="M70 92c4 5 16 5 20 0" fill="none" stroke="#8D4E3D" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Brincos discretos -->
+  <circle cx="51" cy="83" r="3" fill="#F59E0B"/>
+  <circle cx="109" cy="83" r="3" fill="#F59E0B"/>
+</svg>

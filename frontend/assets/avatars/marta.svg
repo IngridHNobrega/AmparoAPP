@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Avatar de Marta">
+  <defs>
+    <linearGradient id="bgMarta" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#bgMarta)"/>
+  <!-- Ombros e jaleco/blusa verde-sálvia -->
+  <path d="M26 160c4-30 24-44 54-44s50 14 54 44z" fill="#1E6B52"/>
+  <path d="M66 116l14 18 14-18" fill="#E6F4EF"/>
+  <!-- Cabelo preso -->
+  <circle cx="80" cy="36" r="15" fill="#4A2C2A"/>
+  <path d="M47 74c0-24 14-38 33-38s33 14 33 38c0 10-3 18-7 23H54c-4-5-7-13-7-23z" fill="#4A2C2A"/>
+  <!-- Pescoço -->
+  <rect x="69" y="96" width="22" height="24" rx="10" fill="#C98A68"/>
+  <!-- Rosto -->
+  <ellipse cx="80" cy="76" rx="27" ry="31" fill="#D69977"/>
+  <!-- Cabelo frontal -->
+  <path d="M53 66c6-13 17-18 27-18s21 5 27 18c-8-5-17-8-27-8s-19 3-27 8z" fill="#3B2220"/>
+  <!-- Olhos -->
+  <circle cx="68" cy="75" r="2.8" fill="#1A202C"/>
+  <circle cx="92" cy="75" r="2.8" fill="#1A202C"/>
+  <!-- Bochechas e sorriso -->
+  <circle cx="60" cy="84" r="4" fill="#D9776C" opacity="0.4"/>
+  <circle cx="100" cy="84" r="4" fill="#D9776C" opacity="0.4"/>
+  <path d="M70 90c4 5 16 5 20 0" fill="none" stroke="#6D392A" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

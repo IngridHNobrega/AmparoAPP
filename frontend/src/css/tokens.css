@@ -1,2 +1,25 @@
-:root{--color-primary:#0F4C5C;--color-primary-hover:#0A3642;--color-secondary:#1E6B52;--color-secondary-light:#E6F4EF;--color-bg-page:#FAF8F5;--color-bg-card:#FFF;--color-border:#CBD5E1;--color-warning:#B45309;--color-warning-light:#FEF3C7;--color-danger:#B91C1C;--color-danger-strong:#991B1B;--color-danger-light:#FEE2E2;--color-text-primary:#1A202C;--color-text-secondary:#334155;--font-heading:'Plus Jakarta Sans',system-ui,sans-serif;--font-body:'Atkinson Hyperlegible',system-ui,sans-serif;--font-size-base:18px;--alvo:52px}
-body.modo-idoso{--font-size-base:22px;--alvo:64px}
+:root {
+  --color-primary: #0F4C5C;
+  --color-primary-hover: #0A3642;
+  --color-secondary: #1E6B52;
+  --color-secondary-light: #E6F4EF;
+  --color-bg-page: #FAF8F5;
+  --color-bg-card: #FFFFFF;
+  --color-border: #CBD5E1;
+  --color-warning: #B45309;
+  --color-warning-light: #FEF3C7;
+  --color-danger: #B91C1C;
+  --color-danger-strong: #991B1B;
+  --color-danger-light: #FEE2E2;
+  --color-text-primary: #1A202C;
+  --color-text-secondary: #334155;
+  --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-size-base: 18px;
+  --alvo: 52px;
+}
+
+body.modo-idoso {
+  --font-size-base: 22px;
+  --alvo: 64px;
+}

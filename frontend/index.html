@@ -1,12 +1,35 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AmparoApp</title>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/css/tokens.css"><link rel="stylesheet" href="src/css/styles.css"></head>
-<body><div id="app">
-<header><img class="logo" src="assets/logo-amparo.svg" alt="AmparoApp, cuidado e autonomia">
-<div id="topo"><label>Ver como<select id="perfil"><option value="idoso">Dona Helena (idosa)</option><option value="tutor">Carlos (tutor familiar)</option><option value="cuidador">Marta (cuidadora)</option><option value="visual">Ana (visualizadora)</option></select></label><button id="modo" data-a="modo"></button><button data-a="restaurar">Restaurar Dados de Demonstração</button></div>
-<p id="relogio"></p></header>
-<div id="toast" aria-live="polite"></div><main id="tela"></main></div>
-<footer><button class="sos" data-a="sos">🚨 Emergência</button><nav aria-label="Navegação principal"></nav></footer>
-<dialog id="dlg" aria-label="Janela de confirmação"></dialog>
-<script src="src/js/data/mock-data.js"></script><script src="src/js/app.js"></script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>AmparoApp — Cuidado e Autonomia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/css/tokens.css">
+  <link rel="stylesheet" href="src/css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="app-header">
+      <div class="header-brand">
+        <img class="logo" src="assets/logo-amparo.svg" alt="AmparoApp, cuidado e autonomia">
+      </div>
+      <div id="topo"></div>
+      <p id="relogio" class="relogio"></p>
+    </header>
+
+    <div id="toast" aria-live="polite"></div>
+    <main id="tela"></main>
+  </div>
+
+  <footer id="app-footer">
+    <button class="sos" data-a="sos">🚨 Emergência</button>
+    <nav aria-label="Navegação principal"></nav>
+  </footer>
+
+  <dialog id="dlg" aria-label="Janela de confirmação"></dialog>
+
+  <script src="src/js/data/mock-data.js"></script>
+  <script src="src/js/app.js"></script>
+</body>
+</html>
