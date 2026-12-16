@@ -1048,6 +1048,7 @@ h3 { font-size: 1em; }
 /* Cartões e controles padrão */
 .card {
   background: var(--color-bg-card);
+  color: var(--color-text-primary);
   border: 2px solid var(--color-border);
   border-radius: 12px;
   padding: 16px;
@@ -1178,16 +1179,19 @@ label {
 .ok {
   background: var(--color-secondary-light);
   border-color: var(--color-secondary);
+  color: #064E3B;
 }
 
 .aviso {
   background: var(--color-warning-light);
   border-color: var(--color-warning);
+  color: #78350F;
 }
 
 .alerta {
   background: var(--color-danger-light);
   border-color: var(--color-danger);
+  color: #7F1D1D;
 }
 
 .sos {
@@ -1271,6 +1275,21 @@ dialog {
   position: sticky;
   top: 8px;
   z-index: 4;
+}
+
+#toast .card {
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+#toast .card.ok,
+#toast .card.ok p {
+  color: #064E3B;
+}
+
+#toast .card.ok button {
+  border-color: #064E3B;
+  color: #064E3B;
 }
 
 @media print {
