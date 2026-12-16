@@ -19,6 +19,14 @@ O **AmparoApp** é um protótipo (MVP) de aplicativo web criado para ajudar **pe
 
 ---
 
+## Acesso Online para Apresentação (GitHub Pages + QR Code)
+
+Você pode abrir o protótipo diretamente no celular ou computador, sem instalar nada:
+- **Link público:** https://ingridhnobrega.github.io/AmparoAPP/
+- **QR Code para slides:** [docs/qrcode-apresentacao-amparoapp.png](docs/qrcode-apresentacao-amparoapp.png) (ou versão vetorial [docs/qrcode-apresentacao-amparoapp.svg](docs/qrcode-apresentacao-amparoapp.svg))
+
+---
+
 ## Como baixar e testar no seu computador (Passo a passo)
 
 Você não precisa saber programar para testar o aplicativo. Basta seguir uma das opções abaixo.
