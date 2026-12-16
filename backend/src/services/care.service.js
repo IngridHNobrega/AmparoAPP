@@ -13,6 +13,7 @@ export function listProfiles() {
 export function getCarePlan() {
   return {
     assistedPerson: seedData.profiles[0],
-    medications: seedData.medications
+    medications: seedData.medications,
+    cycleCategories: seedData.cycleCategories
   };
 }

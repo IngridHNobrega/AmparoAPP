@@ -10,15 +10,15 @@ export const seedData = {
       papel: 'Pessoa assistida',
       idade: 74,
       sangue: 'O+',
-      cronicas: 'Hipertensão e diabetes tipo 2',
+      cronicas: 'Hipertensão Arterial Sistêmica e Diabetes Mellitus Tipo 2',
       alergias: ['Dipirona', 'AAS'],
       sus: '000 0000 0000 000 (fictício)',
-      endereco: 'SQN 000, Bloco A, Brasília-DF (localização simulada)'
+      endereco: 'SQN 000, Bloco A, Apto 204 — Brasília-DF (simulado)'
     },
     {
       id: 'tutor',
       nome: 'Carlos',
-      nomeCompleto: 'Carlos Ribeiro',
+      nomeCompleto: 'Carlos Eduardo Ribeiro',
       papel: 'Tutor Familiar (Administrador)',
       idade: 46,
       parentesco: 'Filho',
@@ -27,7 +27,7 @@ export const seedData = {
     {
       id: 'cuidador',
       nome: 'Marta',
-      nomeCompleto: 'Marta Oliveira',
+      nomeCompleto: 'Marta Oliveira Santos',
       papel: 'Cuidadora',
       idade: 39,
       vinculo: 'Cuidadora diurna',
@@ -39,5 +39,16 @@ export const seedData = {
     { id: 2, hora: '08:00', nome: 'Losartana', dose: '50 mg', critico: true },
     { id: 3, hora: '14:00', nome: 'Cálcio + Vitamina D', dose: '600 mg', critico: false },
     { id: 4, hora: '21:00', nome: 'Sinvastatina', dose: '20 mg', critico: true }
+  ],
+  cycleCategories: [
+    'acordar',
+    'banho',
+    'almoco',
+    'lanche',
+    'jantar',
+    'remedio',
+    'sinais',
+    'enfermagem',
+    'dormir'
   ]
 };

@@ -1,13 +1,17 @@
 import { renderHeader } from './components/header.js';
 import { isModalOpen, openModal } from './components/modal.js';
+import { buildClinicalQrPayload, downloadQrCanvas, drawQrOnCanvas } from './components/qrCodeCard.js';
 import { clearToast, showToast } from './components/toast.js';
 import { renderClinicalSummaryCard } from './components/userCard.js';
 import { detectAllergy } from './core/allergy.js';
 import { checkBackendHealth } from './core/api.js';
+import { DIAS_SEMANA, getWeekdayKey, parseISODate, toISODate } from './core/calendar.js';
 import { speakText, stopSpeech } from './core/speech.js';
 import {
   S,
   ehAdmin,
+  getCicloDia,
+  getDosesDia,
   horaAtualFormatada,
   perfilAtual,
   podeEditar,
@@ -18,7 +22,9 @@ import {
   textoLembrete
 } from './core/state.js';
 import { $, esc } from './core/utils.js';
+import { CICLO_TIPOS } from './data/mock-data.js';
 import { renderHistoryView } from './views/historyView.js';
+import { renderHomeView } from './views/homeView.js';
 import { renderMedsView } from './views/medsView.js';
 import { renderProfileRecordView } from './views/profileRecordView.js';
 import { renderProfileSelectView } from './views/profileSelectView.js';
@@ -27,6 +33,7 @@ import { renderRoutineView } from './views/routineView.js';
 let backendOnline = false;
 
 const VIEWS = {
+  inicio: p => renderHomeView(S, p),
   hoje: () => renderMedsView(S),
   rotina: () => renderRoutineView(S),
   hist: () => renderHistoryView(S),
@@ -60,12 +67,15 @@ function render() {
   $('#topo').innerHTML = renderHeader(perfil, S, hora, backendOnline);
   $('#relogio').textContent = '';
 
-  const abas = S.perfil === 'idoso'
-    ? [['hoje', '💊 Remédios'], ['rotina', '✅ Rotina'], ['familia', '🪪 Minha Ficha']]
-    : [['hoje', '💊 Remédios'], ['rotina', '✅ Rotina'], ['hist', '🕘 Histórico'], ['familia', '📋 Ficha']];
+  const abas = [
+    ['hoje', '💊 Remédios'],
+    ['rotina', '✅ Rotina'],
+    ['hist', '🌓 Histórico'],
+    ['familia', '🪪 Ficha']
+  ];
 
-  if (!abas.some(([key]) => key === S.aba)) {
-    S.aba = 'hoje';
+  if (!VIEWS[S.aba]) {
+    S.aba = 'inicio';
   }
 
   $('nav').innerHTML = abas.map(([key, label]) => `
@@ -74,25 +84,121 @@ function render() {
     </button>`).join('');
 
   $('#tela').innerHTML = VIEWS[S.aba](perfil);
+
+  if (S.aba === 'familia') {
+    const canvas = $('#ficha-qrcode-canvas');
+    drawQrOnCanvas(canvas, buildClinicalQrPayload(S.idoso, S.meds));
+  }
+
   salvar();
 }
 
-function registrarDose(id, status, motivo) {
-  const med = S.meds.find(item => item.id == id);
+function registrarDoseSemana(diaKey, medId, status, motivo = '') {
+  const med = S.meds.find(item => item.id == medId);
   if (!med) return;
 
-  const doseAtual = S.doses[id];
-  if (doseAtual?.st === 'Tomado') {
-    showToast(`Medicamento já administrado por ${doseAtual.por} às ${doseAtual.h}`);
-    return;
+  const dosesDia = getDosesDia(diaKey);
+  const horario = horaAtualFormatada();
+  dosesDia[medId] = { st: status, motivo, por: quem(), h: horario };
+
+  const diaMeta = DIAS_SEMANA.find(d => d.key === diaKey);
+  const nomeDia = diaMeta ? diaMeta.nome : diaKey;
+  registrarLog(`${status} (${nomeDia}): ${med.nome} ${med.dose} (${med.hora}). ${motivo}`.trim(), { med: Number(medId) });
+
+  // Se for o dia de hoje e marcado como Tomado, espelha no ciclo em meia-lua de hoje
+  const hojeISO = toISODate(new Date());
+  if (status === 'Tomado' && diaKey === getWeekdayKey(hojeISO)) {
+    const ciclo = getCicloDia(hojeISO);
+    const hNum = Number(horario.slice(0, 2));
+    ciclo.eventos.push({
+      id: Date.now(),
+      hora: horario,
+      periodo: hNum >= 18 || hNum < 6 ? 'noite' : 'dia',
+      tipo: 'remedio',
+      titulo: `${med.nome} ${med.dose}`,
+      detalhe: 'Confirmado na grade semanal de remédios',
+      autor: quem()
+    });
   }
 
-  const horario = horaAtualFormatada();
-  S.doses[id] = { st: status, motivo, por: quem(), h: horario };
-  registrarLog(`${status}: ${med.nome} ${med.dose} (${med.hora}). ${motivo || ''}`, { med: Number(id) });
+  showToast(`${status}: ${med.nome} (${nomeDia}) às ${horario}.`, status === 'Tomado' ? 'ok' : 'aviso');
+}
 
-  const dicaCorrecao = S.perfil === 'idoso' ? ' (perfil do cuidador)' : '';
-  showToast(`${status}: ${med.nome} ${med.dose}, às ${horario}. Para corrigir, use Retificar no Histórico${dicaCorrecao}.`, status === 'Tomado' ? 'ok' : 'aviso');
+function abrirOpcoesMedicamento(diaKey, medId) {
+  const med = S.meds.find(item => item.id == medId);
+  if (!med) return;
+
+  const diaMeta = DIAS_SEMANA.find(d => d.key === diaKey);
+  const dosesDia = getDosesDia(diaKey);
+  const doseAtual = dosesDia[medId];
+
+  openModal(
+    `<h2>${esc(med.icone || '💊')} ${esc(med.nome)} ${esc(med.dose)}</h2>
+     <p><strong>${esc(diaMeta?.nome || diaKey)}</strong> • Horário previsto: <strong>${esc(med.hora)}</strong></p>
+     <p>${esc(med.via)}, ${esc(med.cor)}.</p>
+     ${doseAtual ? `<div class="card ${doseAtual.st === 'Tomado' ? 'ok' : 'aviso'}">Situação atual: <b>${esc(doseAtual.st)}</b> por ${esc(doseAtual.por)} às ${esc(doseAtual.h)} ${doseAtual.motivo ? `— ${esc(doseAtual.motivo)}` : ''}</div>` : ''}
+     <div class="modal-stack">
+       <button type="button" class="pri" id="opt-tomado">✓ Marcar como Tomado (Verde)</button>
+       <button type="button" class="sec" id="opt-adiar">⏸️ Adiar administração</button>
+       <button type="button" class="sec" id="opt-nao">✕ Não administrado (com motivo)</button>
+       ${doseAtual ? '<button type="button" class="sec" id="opt-desfazer">↩️ Voltar para Pendente</button>' : ''}
+       ${ehAdmin() ? '<button type="button" class="sec" id="opt-excluir">🗑️ Excluir medicamento da semana</button>' : ''}
+     </div>`
+  );
+
+  $('#opt-tomado').onclick = () => {
+    if (!podeEditar(showToast)) return;
+    registrarDoseSemana(diaKey, medId, 'Tomado');
+    $('#dlg').close();
+    render();
+  };
+
+  $('#opt-adiar').onclick = () => {
+    if (!podeEditar(showToast)) return;
+    registrarDoseSemana(diaKey, medId, 'Adiado', 'Adiado pelo usuário');
+    $('#dlg').close();
+    render();
+  };
+
+  $('#opt-nao').onclick = () => {
+    if (!podeEditar(showToast)) return;
+    openModal(
+      `<h2>Motivo — Não administrado</h2>
+       <p>${esc(med.nome)} (${esc(diaMeta?.nome || diaKey)})</p>
+       <label>Justificativa obrigatória<textarea id="just" rows="3" placeholder="Ex.: paciente em jejum para exame"></textarea></label>`,
+      () => {
+        const j = $('#just').value.trim();
+        if (!j) return false;
+        registrarDoseSemana(diaKey, medId, 'Não administrado', j);
+        render();
+      }
+    );
+  };
+
+  const btnDesfazer = $('#opt-desfazer');
+  if (btnDesfazer) {
+    btnDesfazer.onclick = () => {
+      if (!podeEditar(showToast)) return;
+      delete dosesDia[medId];
+      registrarLog(`Status limpo para Pendente (${diaMeta?.nome}): ${med.nome}`);
+      $('#dlg').close();
+      render();
+    };
+  }
+
+  const btnExcluir = $('#opt-excluir');
+  if (btnExcluir) {
+    btnExcluir.onclick = () => {
+      openModal(
+        '<h2>Excluir medicamento</h2><p>Remover este medicamento da grade semanal? O histórico será mantido.</p>',
+        () => {
+          S.meds = S.meds.filter(x => x.id != medId);
+          registrarLog(`Medicamento excluído: ${med.nome}`);
+          render();
+        }
+      );
+    };
+  }
 }
 
 function abrirModalCadastro() {
@@ -127,6 +233,7 @@ function abrirModalCadastro() {
         via: val('via') || 'Oral',
         dur: val('dur') || 'Uso conforme orientação',
         cor: val('cor') || 'comprimido',
+        icone: '💊',
         hora: val('hora')
       };
 
@@ -139,7 +246,7 @@ function abrirModalCadastro() {
       const gravar = () => {
         S.meds.push(med);
         registrarLog(`Cadastrado: ${med.nome} ${med.dose}${alergia ? ` com ciência da alergia a ${alergia}` : ''}`);
-        showToast('Medicamento salvo.', 'ok');
+        showToast('Medicamento salvo na grade semanal.', 'ok');
         render();
       };
 
@@ -165,6 +272,101 @@ function abrirModalCadastro() {
   );
 }
 
+function abrirModalNovaTarefa() {
+  openModal(
+    `<h2>Nova tarefa na rotina</h2>
+     <label>Horário<input id="t-hora" type="time" value="11:00"></label>
+     <label>Categoria<input id="t-cat" placeholder="Ex.: Hidratação, Enfermagem, Lazer"></label>
+     <label>Descrição da tarefa<input id="t-txt" placeholder="Ex.: Oferecer água de coco"></label>
+     <label>Responsável
+       <select id="t-resp">
+         ${S.rede.map(r => `<option value="${esc(r.nome)}">${esc(r.nome)} (${esc(r.papel)})</option>`).join('')}
+       </select>
+     </label>`,
+    () => {
+      const hora = $('#t-hora').value;
+      const cat = $('#t-cat').value.trim() || 'Cuidado diário';
+      const txt = $('#t-txt').value.trim();
+      const resp = $('#t-resp').value;
+      if (!hora || !txt) {
+        showToast('Informe o horário e a descrição da tarefa.');
+        return false;
+      }
+      S.tarefas.push({
+        id: Date.now(),
+        hora,
+        duracaoMin: 30,
+        cat,
+        txt,
+        resp,
+        status: 'Pendente'
+      });
+      registrarLog(`Nova tarefa na rotina (${hora}): ${txt}`);
+      showToast('Tarefa adicionada à agenda do dia.', 'ok');
+      render();
+    },
+    'Adicionar à agenda'
+  );
+}
+
+function abrirModalEventoCiclo(tipoInicial = 'banho') {
+  const metaPadrao = CICLO_TIPOS[tipoInicial] || CICLO_TIPOS.banho;
+  const periodoAtual = S.periodoCiclo || metaPadrao.periodoPadrao || 'dia';
+  const horaSugerida = horaAtualFormatada();
+
+  openModal(
+    `<h2>Adicionar ao ciclo (${esc(S.diaSelecionado)})</h2>
+     <label>Tipo de evento
+       <select id="ev-tipo">
+         ${Object.entries(CICLO_TIPOS).map(([key, meta]) => `
+           <option value="${key}" ${key === tipoInicial ? 'selected' : ''}>${meta.icon} ${esc(meta.label)}</option>`).join('')}
+       </select>
+     </label>
+     <label>Horário<input id="ev-hora" type="time" value="${esc(horaSugerida)}"></label>
+     <label>Período no arco
+       <select id="ev-periodo">
+         <option value="dia" ${periodoAtual === 'dia' ? 'selected' : ''}>☀️ Dia</option>
+         <option value="noite" ${periodoAtual === 'noite' ? 'selected' : ''}>🌙 Noite</option>
+       </select>
+     </label>
+     <label>Título resumido<input id="ev-titulo" placeholder="Ex.: ${esc(metaPadrao.label)} realizado"></label>
+     <label>Observações (opcional)<textarea id="ev-detalhe" rows="2" placeholder="Ex.: Pressão 120x80 ou aceitação alimentar"></textarea></label>`,
+    () => {
+      const tipo = $('#ev-tipo').value;
+      const hora = $('#ev-hora').value;
+      const periodo = $('#ev-periodo').value;
+      const meta = CICLO_TIPOS[tipo] || { label: tipo };
+      const titulo = $('#ev-titulo').value.trim() || meta.label;
+      const detalhe = $('#ev-detalhe').value.trim();
+
+      if (!hora) {
+        showToast('Informe o horário do evento.');
+        return false;
+      }
+
+      const ciclo = getCicloDia(S.diaSelecionado);
+      if (tipo === 'acordar') ciclo.acordar = hora;
+      if (tipo === 'dormir') ciclo.dormir = hora;
+
+      ciclo.eventos.push({
+        id: Date.now(),
+        hora,
+        periodo,
+        tipo,
+        titulo,
+        detalhe,
+        autor: quem()
+      });
+
+      S.periodoCiclo = periodo;
+      registrarLog(`Ciclo (${S.diaSelecionado} ${hora}): ${titulo}`);
+      showToast(`Evento "${titulo}" adicionado à meia-lua.`, 'ok');
+      render();
+    },
+    'Adicionar à meia-lua'
+  );
+}
+
 const ACOES = {
   entrar: id => {
     const p = S.perfis.find(item => item.id === id);
@@ -172,7 +374,7 @@ const ACOES = {
     stopSpeech();
     S.perfil = p.id;
     S.modo = Boolean(p.modoIdosoPadrao);
-    S.aba = 'hoje';
+    S.aba = 'inicio';
     clearToast();
   },
   trocarPerfil: () => {
@@ -194,42 +396,14 @@ const ACOES = {
     });
     return 'manter';
   },
-  tomar: id => podeEditar(showToast) && registrarDose(id, 'Tomado'),
-  adiar: id => podeEditar(showToast) && openModal(
-    `<h2>Adiar medicamento</h2>
-     <p>Deseja registrar o adiamento desta dose? O horário continuará pendente para acompanhamento.</p>
-     <label>Motivo (opcional)<input id="motivo-adiar" placeholder="Ex.: aguardando alimentação"></label>`,
-    () => {
-      const motivo = $('#motivo-adiar').value.trim();
-      registrarDose(id, 'Adiado', motivo);
-      render();
-    },
-    'Confirmar adiamento'
-  ),
-  nao: id => podeEditar(showToast) && openModal(
-    `<h2>Não administrado</h2>
-     <label>Justificativa obrigatória<textarea id="just" rows="3" placeholder="Descreva o motivo"></textarea></label>`,
-    () => {
-      const j = $('#just').value.trim();
-      if (!j) return false;
-      registrarDose(id, 'Não administrado', j);
-      render();
-    }
-  ),
-  excluir: id => openModal(
-    '<h2>Excluir medicamento</h2><p>Excluir este medicamento? O histórico de registros será mantido.</p>',
-    () => {
-      const m = S.meds.find(x => x.id == id);
-      if (!m) return;
-      S.meds = S.meds.filter(x => x !== m);
-      registrarLog(`Medicamento excluído: ${m.nome}`);
-      render();
-    }
-  ),
+  opcoesMed: (_id, btn) => {
+    abrirOpcoesMedicamento(btn.dataset.dia, btn.dataset.id);
+  },
   abrirCadastro: () => podeEditar(showToast) && abrirModalCadastro(),
+  abrirNovaTarefa: () => podeEditar(showToast) && abrirModalNovaTarefa(),
   tarefa: id => {
     if (!podeEditar(showToast)) return;
-    const t = S.tarefas[id];
+    const t = S.tarefas.find(item => item.id == id);
     if (!t) return;
     t.status = t.status === 'Pendente' ? 'Em andamento' : 'Concluído';
     registrarLog(`${t.txt}: ${t.status}`);
@@ -243,9 +417,65 @@ const ACOES = {
       return;
     }
     const valor = [pa && `Pressão ${pa}`, gl && `glicemia ${gl} mg/dL`].filter(Boolean).join(', ');
-    S.sinais.push({ quando: `Hoje ${horaAtualFormatada()}`, v: valor });
+    const horario = horaAtualFormatada();
+    S.sinais.push({ quando: `Hoje ${horario}`, v: valor });
     registrarLog(valor);
+
+    const hojeISO = toISODate(new Date());
+    const ciclo = getCicloDia(hojeISO);
+    const hNum = Number(horario.slice(0, 2));
+    ciclo.eventos.push({
+      id: Date.now(),
+      hora: horario,
+      periodo: hNum >= 18 || hNum < 6 ? 'noite' : 'dia',
+      tipo: 'sinais',
+      titulo: valor,
+      detalhe: 'Registrado na aba Rotina',
+      autor: quem()
+    });
+
     showToast(`Registrado: ${valor}`, 'ok');
+  },
+  toggleCalendario: () => {
+    S.calendarioAberto = !S.calendarioAberto;
+    if (S.calendarioAberto) {
+      const dt = parseISODate(S.diaSelecionado);
+      S.calMesAno = { year: dt.getFullYear(), month: dt.getMonth() };
+    }
+  },
+  mudarMes: delta => {
+    const dt = parseISODate(S.diaSelecionado);
+    const cur = S.calMesAno || { year: dt.getFullYear(), month: dt.getMonth() };
+    const next = new Date(cur.year, cur.month + Number(delta), 1);
+    S.calMesAno = { year: next.getFullYear(), month: next.getMonth() };
+  },
+  selecionarDia: iso => {
+    S.diaSelecionado = iso;
+    S.calendarioAberto = false;
+  },
+  cicloPeriodo: periodo => {
+    S.periodoCiclo = periodo;
+  },
+  abrirEventoCiclo: () => podeEditar(showToast) && abrirModalEventoCiclo('banho'),
+  atalhoCiclo: tipo => podeEditar(showToast) && abrirModalEventoCiclo(tipo),
+  detalheEvento: id => {
+    const ciclo = getCicloDia(S.diaSelecionado);
+    const ev = ciclo.eventos.find(item => item.id == id);
+    if (!ev) return;
+    const meta = CICLO_TIPOS[ev.tipo] || { icon: '📌', label: ev.tipo };
+    openModal(
+      `<h2>${meta.icon} ${esc(ev.titulo)}</h2>
+       <p><strong>Horário:</strong> ${esc(ev.hora)} (${ev.periodo === 'dia' ? '☀️ Dia' : '🌙 Noite'})</p>
+       <p><strong>Categoria:</strong> ${esc(meta.label)}</p>
+       <p><strong>Registrado por:</strong> ${esc(ev.autor)}</p>
+       ${ev.detalhe ? `<p><strong>Detalhes:</strong> ${esc(ev.detalhe)}</p>` : ''}
+       <button type="button" class="sec" id="rm-ev">Remover este evento do ciclo</button>`
+    );
+    $('#rm-ev').onclick = () => {
+      ciclo.eventos = ciclo.eventos.filter(item => item.id != id);
+      $('#dlg').close();
+      render();
+    };
   },
   retificar: id => podeEditar(showToast) && openModal(
     `<h2>Retificar registro</h2>
@@ -256,13 +486,15 @@ const ACOES = {
       const h = S.hist.find(item => item.id == id);
       if (!h) return;
       h.ret = true;
-      if (!S.hist.some(x => x.med === h.med && x.id > h.id && !x.ret)) {
-        delete S.doses[h.med];
-      }
       registrarLog(`Retificação de "${h.txt}" Motivo: ${j}`);
       render();
     }
   ),
+  baixarQr: () => {
+    const ok = downloadQrCanvas($('#ficha-qrcode-canvas'), 'ficha-clinica-helena-amparoapp.png');
+    if (ok) showToast('QR Code baixado em PNG!', 'ok');
+    return 'manter';
+  },
   imprimir: () => window.print(),
   link: () => {
     S.link = Math.random().toString(36).slice(2, 8);
@@ -297,7 +529,7 @@ const ACOES = {
      <a class="btn sos" href="tel:192">Ligar SAMU 192</a>
      <a class="btn" href="tel:193">Ligar Bombeiros 193</a>
      <a class="btn" href="tel:+5561900000001">Ligar para Carlos (número fictício)</a>
-     ${renderClinicalSummaryCard(S.idoso)}`
+     ${renderClinicalSummaryCard(S.idoso, S.meds)}`
   ),
   restaurar: () => openModal(
     '<h2>Restaurar demonstração</h2><p>Todos os registros simulados voltarão ao estado inicial do MVP.</p>',
@@ -310,7 +542,7 @@ document.addEventListener('click', event => {
   if (!btn) return;
   const action = btn.dataset.a;
   if (!ACOES[action]) return;
-  if (ACOES[action](btn.dataset.id) === 'manter') return;
+  if (ACOES[action](btn.dataset.id, btn) === 'manter') return;
   if (!isModalOpen() && action !== 'imprimir') {
     render();
   }
@@ -321,8 +553,11 @@ document.addEventListener('change', event => {
   if (target.id === 'periodo') {
     S.periodo = Number(target.value);
   } else if (target.dataset.resp) {
-    S.tarefas[target.dataset.resp].resp = target.value;
-    registrarLog(`Tarefa atribuída a ${target.value}`);
+    const t = S.tarefas.find(item => item.id == target.dataset.resp);
+    if (t) {
+      t.resp = target.value;
+      registrarLog(`Tarefa atribuída a ${target.value}`);
+    }
   } else {
     return;
   }
