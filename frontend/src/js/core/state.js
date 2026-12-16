@@ -1,7 +1,8 @@
 import { DEMO } from '../data/mock-data.js';
+import { getWeekdayKey, toISODate } from './calendar.js';
 import { createClock, formatMinutes } from './time.js';
 
-const STORAGE_KEY = 'amparo-v2';
+const STORAGE_KEY = 'amparo-v3';
 
 function cloneDemo() {
   return structuredClone(DEMO);
@@ -16,9 +17,12 @@ function loadInitialState() {
   }
 
   const state = parsed || cloneDemo();
-  if (!Array.isArray(state.perfis)) {
-    state.perfis = cloneDemo().perfis;
-  }
+  if (!Array.isArray(state.perfis)) state.perfis = cloneDemo().perfis;
+  if (!state.dosesSemana) state.dosesSemana = cloneDemo().dosesSemana;
+  if (!state.ciclosPorDia) state.ciclosPorDia = cloneDemo().ciclosPorDia;
+  if (!state.diaSelecionado) state.diaSelecionado = toISODate(new Date());
+  if (!state.periodoCiclo) state.periodoCiclo = 'dia';
+  if (!state.diaSemanaMeds) state.diaSemanaMeds = getWeekdayKey(toISODate(new Date()));
   return state;
 }
 
@@ -71,22 +75,42 @@ export function registrarLog(txt, extra = {}) {
   });
 }
 
+export function getDosesDia(diaKey = S.diaSemanaMeds) {
+  if (!S.dosesSemana[diaKey]) {
+    S.dosesSemana[diaKey] = {};
+  }
+  return S.dosesSemana[diaKey];
+}
+
+export function getCicloDia(iso = S.diaSelecionado) {
+  if (!S.ciclosPorDia[iso]) {
+    S.ciclosPorDia[iso] = {
+      acordar: '06:30',
+      dormir: '22:00',
+      eventos: []
+    };
+  }
+  return S.ciclosPorDia[iso];
+}
+
 export function ordenarMeds() {
   return [...S.meds].sort((a, b) => a.hora.localeCompare(b.hora));
 }
 
-export function proximoRemedio() {
-  return ordenarMeds().find(m => S.doses[m.id]?.st !== 'Tomado') || null;
+export function proximoRemedioHoje() {
+  const hojeKey = getWeekdayKey(toISODate(new Date()));
+  const dosesHoje = getDosesDia(hojeKey);
+  return ordenarMeds().find(m => dosesHoje[m.id]?.st !== 'Tomado') || null;
 }
 
 export function textoLembrete() {
-  const prox = proximoRemedio();
+  const prox = proximoRemedioHoje();
   if (prox) {
     return `Próximo remédio: ${prox.nome}, ${prox.dose}, horário ${prox.hora}.`;
   }
   const proxAgenda = S.agenda[0];
   return proxAgenda
-    ? `Todos os remédios foram confirmados. Próximo compromisso: ${proxAgenda.esp}, ${proxAgenda.data}.`
+    ? `Todos os remédios de hoje foram confirmados. Próximo compromisso: ${proxAgenda.esp}, ${proxAgenda.data}.`
     : 'Todos os remédios de hoje foram confirmados.';
 }
 

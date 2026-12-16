@@ -10,7 +10,7 @@ O **AmparoApp** é um aplicativo web (MVP) focado em **cuidado colaborativo, ade
 
 - **Princípio central:** *Apoio sem tirar a autonomia.*
 - **Público prioritário:** Pessoas idosas (60+), familiares tutores e cuidadores profissionais/informais.
-- **Stack atual do MVP:** HTML5 semântico, CSS3 (Design Tokens + Mobile-First `max-width: 480px`), JavaScript Vanilla modular (ES Modules, sem build obrigatório) e persistência local em `localStorage` com dados fictícios de demonstração.
+- **Stack atual do MVP:** HTML5 semântico, CSS3 (Design Tokens + Layout Responsivo Mobile-First e Desktop), JavaScript Vanilla modular (ES Modules sem build obrigatório), `qrcode-generator` local para exportação de QR Code clínico, e API REST Node.js em `backend/`.
 
 ---
 
@@ -32,13 +32,15 @@ AMPAROAPP/
 │   └── src/
 │       ├── css/
 │       │   ├── tokens.css          # Variáveis de cor, tipografia e alvos de toque
-│       │   └── styles.css          # Estilos base, layout, componentes e acessibilidade
+│       │   └── styles.css          # Estilos base, bento grid, matriz semanal, agenda, arco SVG e ficha
 │       └── js/
 │           ├── app.js              # Orquestração, inicialização e roteamento de telas
+│           ├── vendor/
+│           │   └── qrcode.mjs      # Biblioteca local para geração de QR Code ISO/IEC 18004
 │           ├── data/               # Dados fictícios iniciais do MVP e fichas de perfis
-│           ├── core/               # Estado (localStorage), RBAC, relógio e voz
-│           ├── components/         # Componentes reutilizáveis (modal, toast, cards, ficha)
-│           └── views/              # Telas principais (seleção de perfil, hoje, rotina, histórico, ficha)
+│           ├── core/               # Estado (localStorage), calendário, RBAC, relógio, alergia e voz
+│           ├── components/         # Componentes reutilizáveis (modal, toast, header, qrCode, userCard)
+│           └── views/              # Telas: seleção de perfil, Home 4 quadrantes, Remédios, Rotina, Histórico, Ficha
 └── backend/                        # API REST Node.js em camadas
     ├── package.json
     ├── .env.example
@@ -50,72 +52,56 @@ AMPAROAPP/
         └── data/                   # Dados iniciais (seed) do MVP
 ```
 
-### Regras de Separação de Responsabilidades
-1. **`frontend/src/js/data/`**: Contém apenas estruturas estáticas de demonstração (`DEMO`), metadados dos perfis e catálogos. Sem manipulação de DOM.
-2. **`frontend/src/js/core/`**: Gerencia estado reativo simples, `localStorage`, regras de permissão (RBAC), cálculo de horários/atrasos, validação de alergias e síntese de voz (`Web Speech API`).
-3. **`frontend/src/js/components/`**: Funções puras que retornam HTML seguro (sempre usando `esc()` para dados dinâmicos) para elementos reutilizáveis.
-4. **`frontend/src/js/views/`**: Monta cada tela completa a partir dos dados e componentes.
-5. **`frontend/src/js/app.js`**: Liga eventos delegados (`data-action`), atualiza a UI e coordena transições de tela.
-6. **`backend/src/`**: Separação estrita em `routes` → `controllers` → `services` → `data`. Nunca misturar lógica de negócio no servidor HTTP ou nas rotas.
+---
+
+## 3. Arquitetura de Telas e Padrões de UI/UX
+
+1. **Porta de Entrada (Profile Switcher estilo Netflix/YouTube):**
+   - Tela inicial *"Quem está usando o AmparoApp?"* com **3 avatares circulares** (`Dona Helena`, `Carlos`, `Marta`).
+2. **Tela de Início Pós-Seleção (Dashboard Hub / Bento Grid 2×2):**
+   - Após selecionar um usuário, exibe **4 quadrantes grandes** correspondendo exatamente aos 4 destinos da **Bottom Navigation Bar**: `Remédios`, `Rotina`, `Histórico` e `Ficha`.
+   - Permite voltar ao Início a qualquer momento ou navegar diretamente pela barra inferior.
+3. **Remédios (Matriz Semanal — Segunda a Domingo):**
+   - Quadrantes para os 7 dias da semana (`Segunda` até `Domingo`).
+   - Dentro de cada dia, os medicamentos são listados verticalmente com **ícone identificador** e um **botão de opções de administração à esquerda** (Lei de Fitts).
+   - **Positive Semantic Surface Feedback:** ao confirmar administração (`Tomado`), o item assume fundo **verde claro** (`#E6F4EF` / borda `#1E6B52`) com selo de confirmação visual imediato.
+4. **Rotina (Day View Time-Blocking estilo Google Agenda):**
+   - Coluna esquerda fixa (**Time Gutter**) exibindo horários definidos (`06:00` a `22:00`) e área principal à direita (**Event Track**) com as tarefas, refeições, sinais vitais e consultas previstas naquele horário.
+5. **Histórico Cíclico (Semicircular Radial Arc Timeline estilo Napper + Collapsible Calendar Strip estilo Clue):**
+   - **Topo:** faixa semanal de 7 dias que se expande em **calendário mensal completo** ao clicar (estilo Clue), permitindo selecionar qualquer dia do mês.
+   - **Arco em Meia-Lua (SVG):** linha cíclica com início na hora de **acordar** e término na hora de **dormir**, com **Circadian Segmented Control** central (`☀️ Dia` / `🌙 Noite`).
+   - **Eventos do Ciclo Sênior:** `Acordar`, `Banho`, `Almoço`, `Lanche`, `Jantar`, `Remédios`, `Sinais Vitais`, `Enfermagem/Procedimento` e `Dormir`. Cada evento adicionado aparece com seu ícone posicionado ao longo do arco daquele dia.
+6. **Ficha do Idoso (Linear Key-Value Sheet + QR Code PNG):**
+   - Informações clínicas organizadas em lista linear escaneável com dados críticos em **negrito** (tipo sanguíneo, alergias, condições crônicas, Cartão SUS, contato de emergência).
+   - Geração real de **QR Code** em `<canvas>` contendo o resumo clínico estruturado, com botão para **baixar o QR Code em `.png`** para médicos e equipe de saúde.
 
 ---
 
-## 3. Personas e Controle de Acesso (RBAC do MVP)
-
-A tela inicial abre com **3 perfis circulares** (estilo Netflix/YouTube) para seleção rápida de quem está usando o aplicativo:
+## 4. Personas e Controle de Acesso (RBAC do MVP)
 
 | ID | Nome | Papel | Modo Padrão | Permissões Principais |
 |---|---|---|---|---|
-| `idoso` | **Dona Helena** | Pessoa assistida (74 anos) | Modo Idoso ativo (`22px`, alvo `64px`) | Confirmar/adiar/recusar próprios remédios, ouvir lembretes por voz, concluir rotina, ver própria ficha resumida e acionar Emergência. **Não** vê formulários complexos nem exclusões destrutivas. |
-| `tutor` | **Carlos** | Tutor Familiar (Administrador) | Modo Padrão (`18px`, alvo `52px`) | Acesso total: administrar rede de cuidado, cadastrar/excluir medicamentos, atribuir tarefas, retificar histórico (até 2h), gerar/revogar link clínico e imprimir relatório. |
-| `cuidador` | **Marta** | Cuidadora | Modo Padrão (`18px`, alvo `52px`) | Registrar administração de medicamentos, atualizar rotina e sinais vitais, cadastrar medicamentos não críticos, retificar histórico (até 2h) e visualizar ficha/relatório. |
-
-> **Regra de Segurança de Fluxo:** O perfil `idoso` nunca deve ter controles de configuração administrativa ou botão de reset expostos sem confirmação explícita na primeira dobra da tela.
+| `idoso` | **Dona Helena** | Pessoa assistida (74 anos) | Modo Idoso ativo (`22px`, alvo `64px`) | Acesso aos 4 quadrantes (`Remédios`, `Rotina`, `Histórico`, `Ficha`), confirmação de doses/rotina, leitura por voz, visualização do ciclo e ficha/QR Code + botão Emergência. |
+| `tutor` | **Carlos** | Tutor Familiar (Administrador) | Modo Padrão (`18px`, alvo `52px`) | Acesso total: administrar rede de cuidado, cadastrar/excluir medicamentos, atribuir tarefas, retificar histórico (até 2h), gerar link clínico, baixar QR Code e imprimir relatório. |
+| `cuidador` | **Marta** | Cuidadora | Modo Padrão (`18px`, alvo `52px`) | Confirmar administração semanal, registrar rotina e eventos circadianos (enfermagem, sinais vitais, refeições), retificar registros recentes e acessar ficha/QR Code. |
 
 ---
 
-## 4. Diretrizes Obrigatórias de UI/UX para Pessoas Sênior
+## 5. Diretrizes Obrigatórias de UI/UX para Pessoas Sênior
 
 Baseadas em **W3C WAI-AGE**, **WCAG 2.1/2.2 (AA/AAA)**, **Lei de Fitts** e **Lei de Hick**:
-
-1. **Tipografia e Leitura:**
-   - Títulos: `Plus Jakarta Sans` (700/800).
-   - Corpo: `Atkinson Hyperlegible` (400/700) — desenhada para diferenciar `I`, `l`, `1` e `0`, `O`.
-   - Tamanho base: `18px` (padrão) e **`22px` no Modo Idoso**; entrelinha mínima `1.5`.
-   - Alinhamento sempre à esquerda (`text-align: left`) em textos corridos e cartões.
-2. **Alvos de Toque (Lei de Fitts):**
-   - Mínimo `52px` no modo padrão e **`64px` no Modo Idoso**.
-   - Espaçamento mínimo de `12px` entre botões interativos para evitar toques acidentais.
-3. **Prevenção de Erros e Carga Cognitiva (Lei de Hick):**
-   - Máximo de **3 a 4 destinos** na barra de navegação inferior.
-   - Nunca depender apenas de ícones: todo ícone deve vir acompanhado de rótulo textual claro.
-   - Ações críticas (ex.: exclusão, não administração, alerta de alergia, troca/restauração de dados) exigem confirmação clara ou justificativa.
-   - Evitar "paredes de botões" idênticos: destacar visualmente a ação primária de cada cartão.
-4. **Paleta Oficial (Tokens em `src/css/tokens.css`):**
-   - Primária: `#0F4C5C` (Azul-petróleo — contraste 9,5:1)
-   - Confirmação/Sucesso: `#1E6B52` sobre `#E6F4EF`
-   - Atenção/Foco: `#B45309` sobre `#FEF3C7`
-   - Alerta/Emergência: `#B91C1C` / `#991B1B` sobre `#FEE2E2`
-   - Fundo de página: `#FAF8F5` (off-white confortável, evita ofuscamento)
-   - Cartões: `#FFFFFF` com borda `#CBD5E1` (`2px`)
+- Títulos: `Plus Jakarta Sans` (700/800). Corpo: `Atkinson Hyperlegible` (400/700).
+- Tamanho base `18px` (`22px` no Modo Idoso), entrelinha mínima `1.5`, alvos mínimos de `52px` (`64px` no Modo Idoso).
+- Todo ícone deve ter rótulo textual ou `aria-label` claro.
+- Paleta oficial: Azul-petróleo `#0F4C5C`, Verde-sálvia `#1E6B52` (`#E6F4EF`), Off-white `#FAF8F5`, Âmbar `#B45309` (`#FEF3C7`), Vermelho `#B91C1C` / `#991B1B` (`#FEE2E2`).
 
 ---
 
-## 5. Regras de Negócio Críticas (Invariantes)
+## 6. Regras de Negócio Críticas (Invariantes)
 
-- **RN01 — Alerta de Atraso Crítico:** Medicamentos marcados como `critico: true` sem registro após 30 minutos do horário programado devem exibir alerta visual prioritário.
-- **RN02 — Bloqueio de Duplo Registro:** Uma dose já marcada como `Tomado` não pode ser sobrescrita silenciosamente; exibir quem administrou e em qual horário.
-- **RN03 — Verificação Cruzada de Alergias:** Ao cadastrar medicamento, comparar `nome` e `principio` (normalizados, sem acentos) com a lista de alergias da ficha do paciente (incluindo sinônimos como `Dipirona/Metamizol/Novalgina` e `AAS/Acetilsalicílico/Aspirina`). Se houver correspondência, exigir modal de ciência explícita.
-- **RN04 — Auditoria Imutável e Retificação:** Nenhum registro de histórico é apagado. Correções geram marcação de retificação (`ret: true`) dentro da janela de **120 minutos (2 horas)** com justificativa obrigatória.
+- **RN01 — Alerta de Atraso Crítico:** Medicamentos marcados como `critico: true` sem registro após 30 minutos do horário programado exibem alerta visual prioritário.
+- **RN02 — Bloqueio de Duplo Registro:** Uma dose já marcada como `Tomado` preserva autor e horário da confirmação.
+- **RN03 — Verificação Cruzada de Alergias:** Ao cadastrar medicamento, comparar `nome` e `principio` (sem acentos) com as alergias da ficha (`Dipirona/Metamizol/Novalgina`, `AAS/Acetilsalicílico/Aspirina`) e exigir ciência explícita.
+- **RN04 — Auditoria Imutável e Retificação:** Registros de histórico podem ser retificados dentro da janela de 120 minutos (2 horas) com justificativa obrigatória, mantendo o histórico original visível.
 - **RN05 — Restrição de Medicamento Contínuo:** Apenas o perfil `tutor` (Administrador) pode cadastrar ou excluir medicamentos de uso contínuo/crítico.
 - **RN06 — Titularidade na Rede:** Não é permitido remover o único Administrador da rede de cuidado sem transferir a titularidade antes.
-
----
-
-## 6. Padrões de Código para Agentes
-
-- **Idioma:** Interface, comentários de domínio e documentação em **Português (PT-BR)**.
-- **Legibilidade:** Proibido minificar código-fonte manualmente em `index.html`, CSS ou JS. Mantenha indentação clara, funções pequenas e coesas.
-- **Segurança XSS:** Sempre escapar strings inseridas via `innerHTML` com utilitário `esc()`.
-- **Acessibilidade HTML:** Usar tags semânticas (`<header>`, `<main>`, `<nav>`, `<footer>`, `<article>`, `<dialog>`), `aria-current="page"`, `aria-live="polite"`, `role="alert"` / `role="status"` e `:focus-visible` bem visível (`4px solid #B45309`).
-- **Dados Fictícios:** Todo dado pessoal ou clínico presente em `mock-data.js` deve ser explicitamente fictício e sinalizado para fins de demonstração do MVP.
