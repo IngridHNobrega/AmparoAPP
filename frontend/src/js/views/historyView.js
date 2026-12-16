@@ -169,8 +169,8 @@ function getNextMedInfo() {
 
 function renderNapperArc(state, cycleData) {
   const cx = 210;
-  const cy = 205;
-  const radius = 158;
+  const cy = 192;
+  const radius = 148;
   const startDeg = 138;
   const sweepDeg = 264;
 
@@ -220,7 +220,7 @@ function renderNapperArc(state, cycleData) {
     <div class="napper-arc-stage">
       <div class="napper-scope-pill">${esc(cycleData.scopeLabel)}</div>
 
-      <svg class="napper-arc-svg" viewBox="0 0 420 390" role="img"
+      <svg class="napper-arc-svg" viewBox="0 0 420 340" role="img"
            aria-label="${esc(cycleData.scopeLabel)}">
         <!-- Trilha larga em verde sálvia translúcido -->
         <path d="M ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A ${radius} ${radius} 0 1 1 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}"

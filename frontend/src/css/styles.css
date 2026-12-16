@@ -16,7 +16,11 @@ body {
   min-height: 100vh;
   border-inline: 2px solid var(--color-border);
   background: var(--color-bg-page);
-  padding: 16px 20px 180px;
+  padding: 16px 20px 205px;
+}
+
+body.modo-idoso #app {
+  padding-bottom: 235px;
 }
 
 #app.modo-selecao {
@@ -609,7 +613,11 @@ h3 { font-size: 1em; }
   background: radial-gradient(circle at 50% 35%, #124E48 0%, #0A2E2B 58%, #061D1B 100%);
   color: #F8FAFC;
   border-color: #1E6B52;
-  padding: 12px 14px 150px;
+  padding: 12px 14px 205px;
+}
+
+body.modo-idoso #app.modo-napper {
+  padding-bottom: 235px;
 }
 
 .napper-top-bar {
@@ -777,19 +785,19 @@ h3 { font-size: 1em; }
   min-height: 64px;
 }
 
-/* Palco do arco ocupando ~80% da tela */
+/* Palco do arco adaptado para nunca invadir a barra inferior */
 .napper-canvas {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  min-height: calc(100vh - 250px);
-  padding-top: 6px;
+  gap: 10px;
+  padding-top: 4px;
+  padding-bottom: 12px;
 }
 
 .napper-arc-stage {
   position: relative;
-  width: min(100%, 440px);
+  width: min(100%, 380px, 50vh);
   margin: 0 auto;
 }
 
@@ -814,32 +822,32 @@ h3 { font-size: 1em; }
 .napper-center-readout {
   position: absolute;
   left: 50%;
-  top: 52%;
-  transform: translate(-50%, -52%);
+  top: 53%;
+  transform: translate(-50%, -50%);
   width: 64%;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   pointer-events: none;
 }
 
 .napper-eyebrow {
-  font-size: 0.78em;
+  font-size: 0.74em;
   color: #A7F3D0;
 }
 
 .napper-countdown {
   font-family: var(--font-heading);
-  font-size: 2.15em;
+  font-size: 1.85em;
   font-weight: 800;
   line-height: 1.05;
   color: #FFFFFF;
 }
 
 .napper-sub {
-  font-size: 0.76em;
+  font-size: 0.72em;
   color: #E6F4EF;
 }
 
@@ -847,8 +855,8 @@ h3 { font-size: 1em; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 18%;
-  margin-top: -54px;
+  padding: 0 14%;
+  margin-top: -28px;
   position: relative;
   z-index: 2;
 }
@@ -1206,6 +1214,7 @@ footer {
   bottom: 0;
   left: 0;
   right: 0;
+  z-index: 30;
   max-width: 960px;
   margin: auto;
   background: #FFFFFF;
