@@ -12,8 +12,10 @@ export const CICLO_TIPOS = {
   jantar: { label: 'Jantar', icon: '🥣', cor: '#7C3AED', periodoPadrao: 'noite' },
   remedio: { label: 'Remédios', icon: '💊', cor: '#1E6B52', periodoPadrao: 'dia' },
   sinais: { label: 'Sinais vitais', icon: '🩺', cor: '#0F4C5C', periodoPadrao: 'dia' },
-  enfermagem: { label: 'Enfermagem / Procedimento', icon: '🩹', cor: '#B91C1C', periodoPadrao: 'dia' },
-  dormir: { label: 'Dormir', icon: '🛌', cor: '#4338CA', periodoPadrao: 'noite' }
+  saude: { label: 'Saúde / Consulta', icon: '🏥', cor: '#0EA5E9', periodoPadrao: 'dia' },
+  enfermagem: { label: 'Enfermagem / Procedimento', icon: '🩹', cor: '#EF4444', periodoPadrao: 'dia' },
+  atividade: { label: 'Atividade física', icon: '🚶', cor: '#10B981', periodoPadrao: 'dia' },
+  dormir: { label: 'Dormir', icon: '🛌', cor: '#6366F1', periodoPadrao: 'noite' }
 };
 
 function buildInitialDosesSemana() {

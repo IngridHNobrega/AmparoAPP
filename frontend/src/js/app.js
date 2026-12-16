@@ -48,8 +48,11 @@ function render() {
 
   if (!perfil) {
     document.body.classList.remove('modo-idoso');
+    app.classList.remove('modo-napper');
     app.classList.add('modo-selecao');
     footer.classList.add('oculto');
+    footer.classList.remove('footer-napper');
+    header.classList.remove('header-napper');
     header.classList.add('header-selecao');
     $('#topo').innerHTML = '';
     $('#relogio').textContent = `Horário da demonstração: ${horaAtualFormatada()}`;
@@ -59,8 +62,11 @@ function render() {
   }
 
   app.classList.remove('modo-selecao');
+  app.classList.toggle('modo-napper', S.aba === 'hist');
   footer.classList.remove('oculto');
+  footer.classList.toggle('footer-napper', S.aba === 'hist');
   header.classList.remove('header-selecao');
+  header.classList.toggle('header-napper', S.aba === 'hist');
   document.body.classList.toggle('modo-idoso', Boolean(S.modo));
 
   const hora = horaAtualFormatada();
@@ -275,48 +281,77 @@ function abrirModalCadastro() {
 function abrirModalNovaTarefa() {
   openModal(
     `<h2>Nova tarefa na rotina</h2>
-     <label>Horário<input id="t-hora" type="time" value="11:00"></label>
-     <label>Categoria<input id="t-cat" placeholder="Ex.: Hidratação, Enfermagem, Lazer"></label>
-     <label>Descrição da tarefa<input id="t-txt" placeholder="Ex.: Oferecer água de coco"></label>
+     <label>Categoria
+       <select id="t-tipo">
+         ${Object.entries(CICLO_TIPOS).map(([key, meta]) => `
+           <option value="${key}" ${key === 'saude' ? 'selected' : ''}>${meta.icon} ${esc(meta.label)}</option>`).join('')}
+       </select>
+     </label>
+     <label>Horário<input id="t-hora" type="time" value="09:00"></label>
+     <label>Descrição da tarefa<input id="t-txt" placeholder="Ex.: Consulta no dentista"></label>
      <label>Responsável
        <select id="t-resp">
          ${S.rede.map(r => `<option value="${esc(r.nome)}">${esc(r.nome)} (${esc(r.papel)})</option>`).join('')}
        </select>
      </label>`,
     () => {
+      const tipo = $('#t-tipo').value;
+      const meta = CICLO_TIPOS[tipo] || CICLO_TIPOS.saude;
       const hora = $('#t-hora').value;
-      const cat = $('#t-cat').value.trim() || 'Cuidado diário';
       const txt = $('#t-txt').value.trim();
       const resp = $('#t-resp').value;
       if (!hora || !txt) {
         showToast('Informe o horário e a descrição da tarefa.');
         return false;
       }
+
+      const id = Date.now();
       S.tarefas.push({
-        id: Date.now(),
+        id,
         hora,
         duracaoMin: 30,
-        cat,
+        cat: meta.label,
+        tipo,
         txt,
         resp,
         status: 'Pendente'
       });
+
+      // Sincroniza automaticamente com o ciclo em meia-lua do dia de hoje
+      const hojeISO = toISODate(new Date());
+      const ciclo = getCicloDia(hojeISO);
+      const hNum = Number(hora.slice(0, 2));
+      const periodo = hNum >= 18 || hNum < 6 ? 'noite' : 'dia';
+      if (tipo === 'acordar') ciclo.acordar = hora;
+      if (tipo === 'dormir') ciclo.dormir = hora;
+
+      ciclo.eventos.push({
+        id: id + 1,
+        rotinaId: id,
+        hora,
+        periodo,
+        tipo,
+        titulo: txt,
+        detalhe: `Adicionado pela Rotina • Resp.: ${resp}`,
+        autor: quem()
+      });
+
       registrarLog(`Nova tarefa na rotina (${hora}): ${txt}`);
-      showToast('Tarefa adicionada à agenda do dia.', 'ok');
+      showToast('Tarefa adicionada à agenda e ao ciclo de hoje!', 'ok');
       render();
     },
     'Adicionar à agenda'
   );
 }
 
-function abrirModalEventoCiclo(tipoInicial = 'banho') {
-  const metaPadrao = CICLO_TIPOS[tipoInicial] || CICLO_TIPOS.banho;
+function abrirModalEventoCiclo(tipoInicial = 'saude') {
+  const metaPadrao = CICLO_TIPOS[tipoInicial] || CICLO_TIPOS.saude;
   const periodoAtual = S.periodoCiclo || metaPadrao.periodoPadrao || 'dia';
   const horaSugerida = horaAtualFormatada();
 
   openModal(
     `<h2>Adicionar ao ciclo (${esc(S.diaSelecionado)})</h2>
-     <label>Tipo de evento
+     <label>Tipo de atividade
        <select id="ev-tipo">
          ${Object.entries(CICLO_TIPOS).map(([key, meta]) => `
            <option value="${key}" ${key === tipoInicial ? 'selected' : ''}>${meta.icon} ${esc(meta.label)}</option>`).join('')}
@@ -329,14 +364,20 @@ function abrirModalEventoCiclo(tipoInicial = 'banho') {
          <option value="noite" ${periodoAtual === 'noite' ? 'selected' : ''}>🌙 Noite</option>
        </select>
      </label>
-     <label>Título resumido<input id="ev-titulo" placeholder="Ex.: ${esc(metaPadrao.label)} realizado"></label>
-     <label>Observações (opcional)<textarea id="ev-detalhe" rows="2" placeholder="Ex.: Pressão 120x80 ou aceitação alimentar"></textarea></label>`,
+     <label>Descrição<input id="ev-titulo" placeholder="Ex.: Consulta no dentista ou Banho assistido"></label>
+     <label>Responsável
+       <select id="ev-resp">
+         ${S.rede.map(r => `<option value="${esc(r.nome)}">${esc(r.nome)} (${esc(r.papel)})</option>`).join('')}
+       </select>
+     </label>
+     <label>Observações (opcional)<textarea id="ev-detalhe" rows="2" placeholder="Ex.: Levar exames ou pressão 120x80"></textarea></label>`,
     () => {
       const tipo = $('#ev-tipo').value;
       const hora = $('#ev-hora').value;
       const periodo = $('#ev-periodo').value;
       const meta = CICLO_TIPOS[tipo] || { label: tipo };
       const titulo = $('#ev-titulo').value.trim() || meta.label;
+      const resp = $('#ev-resp').value;
       const detalhe = $('#ev-detalhe').value.trim();
 
       if (!hora) {
@@ -344,12 +385,13 @@ function abrirModalEventoCiclo(tipoInicial = 'banho') {
         return false;
       }
 
+      const id = Date.now();
       const ciclo = getCicloDia(S.diaSelecionado);
       if (tipo === 'acordar') ciclo.acordar = hora;
       if (tipo === 'dormir') ciclo.dormir = hora;
 
       ciclo.eventos.push({
-        id: Date.now(),
+        id,
         hora,
         periodo,
         tipo,
@@ -358,12 +400,26 @@ function abrirModalEventoCiclo(tipoInicial = 'banho') {
         autor: quem()
       });
 
+      // Se for para o dia de hoje, sincroniza também na aba Rotina
+      if (S.diaSelecionado === toISODate(new Date())) {
+        S.tarefas.push({
+          id: id + 1,
+          hora,
+          duracaoMin: 30,
+          cat: meta.label,
+          tipo,
+          txt: titulo,
+          resp,
+          status: 'Pendente'
+        });
+      }
+
       S.periodoCiclo = periodo;
       registrarLog(`Ciclo (${S.diaSelecionado} ${hora}): ${titulo}`);
-      showToast(`Evento "${titulo}" adicionado à meia-lua.`, 'ok');
+      showToast(`"${titulo}" adicionado ao ciclo!`, 'ok');
       render();
     },
-    'Adicionar à meia-lua'
+    'Adicionar ao ciclo'
   );
 }
 
@@ -450,13 +506,19 @@ const ACOES = {
     S.calMesAno = { year: next.getFullYear(), month: next.getMonth() };
   },
   selecionarDia: iso => {
+    if (!S.calendarioAberto && S.diaSelecionado === iso) {
+      S.calendarioAberto = true;
+      const dt = parseISODate(iso);
+      S.calMesAno = { year: dt.getFullYear(), month: dt.getMonth() };
+      return;
+    }
     S.diaSelecionado = iso;
     S.calendarioAberto = false;
   },
   cicloPeriodo: periodo => {
     S.periodoCiclo = periodo;
   },
-  abrirEventoCiclo: () => podeEditar(showToast) && abrirModalEventoCiclo('banho'),
+  abrirEventoCiclo: () => podeEditar(showToast) && abrirModalEventoCiclo('saude'),
   atalhoCiclo: tipo => podeEditar(showToast) && abrirModalEventoCiclo(tipo),
   detalheEvento: id => {
     const ciclo = getCicloDia(S.diaSelecionado);

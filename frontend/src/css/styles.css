@@ -604,46 +604,76 @@ h3 { font-size: 1em; }
   min-height: 44px;
 }
 
-/* Calendário retrátil estilo Clue */
-.clue-calendar {
-  padding: 12px;
+/* Modo Napper — Histórico Cíclico (80% da tela dedicado ao arco) */
+#app.modo-napper {
+  background: radial-gradient(circle at 50% 35%, #231E54 0%, #141230 58%, #0E0C22 100%);
+  color: #F8FAFC;
+  border-color: #2E2961;
+  padding: 12px 14px 150px;
 }
 
-.clue-cal-head {
+.napper-top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
 }
 
-.clue-expand-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+.napper-logo-link {
+  width: auto;
+  min-height: 44px;
   margin-top: 0;
-  min-height: 48px;
-  border-color: var(--color-border);
-  background: var(--color-bg-page);
-  color: var(--color-primary);
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  display: inline-flex;
+  align-items: center;
 }
 
-.clue-month-label {
-  text-transform: capitalize;
-  font-family: var(--font-heading);
+.logo-compact {
+  max-width: 145px;
 }
 
-.clue-expand-hint {
-  font-size: 0.82em;
-  color: var(--color-text-secondary);
-}
-
-.clue-month-nav {
-  display: flex;
+.napper-user-pill {
+  width: auto;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 210, 254, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #F8FAFC;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-size: 0.82em;
+}
+
+.napper-user-pill .avatar-mini {
+  width: 36px;
+  height: 36px;
+  border-color: #A5B4FC;
+}
+
+/* Calendário semanal Clue sem botões extras */
+.clue-strip-wrap {
+  margin-top: 10px;
+  padding: 8px 10px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(199, 210, 254, 0.16);
+}
+
+.clue-month-clickable {
+  text-align: center;
+  text-transform: capitalize;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.86em;
+  color: #E0E7FF;
+  padding: 4px 0 8px;
+  cursor: pointer;
 }
 
 .clue-week-strip,
@@ -656,10 +686,10 @@ h3 { font-size: 1em; }
 
 .clue-weekdays {
   text-align: center;
-  font-size: 0.74em;
+  font-size: 0.78em;
   font-weight: 700;
-  color: var(--color-text-secondary);
-  margin-bottom: 6px;
+  color: #C7D2FE;
+  margin: 10px 0 8px;
 }
 
 .clue-day-pill {
@@ -669,42 +699,42 @@ h3 { font-size: 1em; }
   justify-content: center;
   gap: 2px;
   margin-top: 0;
-  padding: 6px 2px;
-  min-height: 54px;
+  padding: 4px 2px;
+  min-height: 48px;
   border-radius: 12px;
-  border: 2px solid var(--color-border);
-  background: #FFFFFF;
-  color: var(--color-text-primary);
+  border: 1px solid rgba(199, 210, 254, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #E2E8F0;
 }
 
 .clue-day-pill.is-today {
-  border-color: var(--color-primary);
+  border-color: #F59E0B;
 }
 
 .clue-day-pill.is-selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: #6366F1;
+  border-color: #A5B4FC;
   color: #FFFFFF;
 }
 
 .clue-day-pill.is-outside {
-  opacity: 0.45;
+  opacity: 0.38;
 }
 
 .clue-day-name {
-  font-size: 0.68em;
+  font-size: 0.64em;
   font-weight: 700;
 }
 
 .clue-day-num {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: 0.9em;
+  font-size: 0.86em;
 }
 
 .clue-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
 }
 
@@ -712,134 +742,207 @@ h3 { font-size: 1em; }
   background: #F59E0B;
 }
 
-/* Arco Meia-Lua estilo Napper */
-.arc-card {
-  padding: 16px;
+/* Calendário em tela cheia (estilo Clue) */
+.clue-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #141230;
+  color: #F8FAFC;
+  padding: 18px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
 
-.arc-container {
+.clue-fullscreen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clue-month-label {
+  text-transform: capitalize;
+  font-family: var(--font-heading);
+  font-size: 1.05em;
+}
+
+.clue-fullscreen-grid {
+  flex: 1;
+  gap: 8px;
+}
+
+.clue-full-cell {
+  min-height: 64px;
+}
+
+/* Palco do arco ocupando ~80% da tela */
+.napper-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(100vh - 250px);
+  padding-top: 6px;
+}
+
+.napper-arc-stage {
   position: relative;
-  max-width: 440px;
+  width: min(100%, 440px);
   margin: 0 auto;
-  border-radius: 16px;
-  padding: 8px 8px 12px;
-  transition: background-color 0.2s ease;
 }
 
-.arc-container.is-day {
-  background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
-}
-
-.arc-container.is-night {
-  background: linear-gradient(180deg, #EEF2FF 0%, #FFFFFF 100%);
-}
-
-.arc-svg {
+.napper-arc-svg {
   width: 100%;
   height: auto;
   display: block;
 }
 
-.arc-node {
+.napper-node {
   cursor: pointer;
 }
 
-.circadian-center {
+.napper-center-readout {
   position: absolute;
   left: 50%;
-  bottom: 18%;
-  transform: translateX(-50%);
+  top: 50%;
+  transform: translate(-50%, -52%);
+  width: 64%;
+  text-align: center;
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
 }
 
-.circadian-btn {
+.napper-eyebrow {
+  font-size: 0.78em;
+  color: #C7D2FE;
+}
+
+.napper-countdown {
+  font-family: var(--font-heading);
+  font-size: 2.15em;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #FFFFFF;
+}
+
+.napper-sub {
+  font-size: 0.76em;
+  color: #CBD5E1;
+}
+
+.napper-endpoints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18%;
+  margin-top: -54px;
+  position: relative;
+  z-index: 2;
+}
+
+.napper-endpoint-btn {
   width: auto;
-  min-width: 84px;
-  min-height: 48px;
+  min-height: 56px;
   margin-top: 0;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.endpoint-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25em;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.napper-endpoint-btn.is-active-sun .endpoint-circle {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #F59E0B;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+}
+
+.napper-endpoint-btn.is-active-moon .endpoint-circle {
+  background: rgba(99, 102, 241, 0.3);
+  border-color: #818CF8;
+  box-shadow: 0 0 14px rgba(129, 140, 248, 0.5);
+}
+
+.endpoint-time {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.78em;
+}
+
+.endpoint-label {
+  font-size: 0.68em;
+  color: #CBD5E1;
+}
+
+.napper-mini-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.napper-metric-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74em;
+  color: #C7D2FE;
+}
+
+.napper-metric-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(199, 210, 254, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2em;
+}
+
+.napper-plus-wrap {
+  margin-top: 16px;
+}
+
+.napper-plus-btn {
+  width: 68px;
+  height: 68px;
+  min-height: 68px;
+  margin-top: 0;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 30% 30%, #E0E7FF 0%, #A5B4FC 100%);
+  color: #1E1B4B;
+  font-size: 2em;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 24px rgba(165, 180, 252, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: 0.82em;
-  border: 2px solid var(--color-border);
-  background: #FFFFFF;
-  color: var(--color-text-primary);
-}
-
-.sun-btn.is-active {
-  background: #FEF3C7;
-  border-color: #F59E0B;
-  color: #92400E;
-}
-
-.moon-btn.is-active {
-  background: #E0E7FF;
-  border-color: #4338CA;
-  color: #312E81;
-}
-
-.cycle-quick-add {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border);
-}
-
-.cycle-quick-label {
-  display: block;
-  font-size: 0.8em;
-  font-weight: 700;
-  color: var(--color-text-secondary);
-  margin-bottom: 8px;
-}
-
-.cycle-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.cycle-chip-btn {
-  width: auto;
-  min-height: 44px;
-  margin-top: 0;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 0.78em;
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
-}
-
-.cycle-event-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.cycle-event-icon {
-  font-size: 1.6em;
-  line-height: 1;
-}
-
-.cycle-event-sub {
-  font-size: 0.78em;
-  color: var(--color-text-secondary);
-}
-
-.cycle-event-detail {
-  margin: 8px 0 0;
-}
-
-.audit-details summary {
-  cursor: pointer;
-}
-
-.audit-item {
-  padding: 10px 0;
-  border-top: 1px solid var(--color-border);
 }
 
 /* Ficha Linear + QR Code */
@@ -1100,6 +1203,23 @@ footer {
 
 footer.oculto {
   display: none;
+}
+
+footer.footer-napper {
+  background: rgba(18, 16, 44, 0.96);
+  border-top-color: #2E2961;
+}
+
+footer.footer-napper nav button {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(199, 210, 254, 0.25);
+  color: #E2E8F0;
+}
+
+footer.footer-napper nav button[aria-current=page] {
+  background: #6366F1;
+  border-color: #A5B4FC;
+  color: #FFFFFF;
 }
 
 nav {
