@@ -1,5 +1,5 @@
 import { renderHeader } from './components/header.js';
-import { isModalOpen, openModal } from './components/modal.js';
+import { closeModal, isModalOpen, openModal } from './components/modal.js';
 import { buildClinicalQrPayload, downloadQrCanvas, drawQrOnCanvas } from './components/qrCodeCard.js';
 import { clearToast, showToast } from './components/toast.js';
 import { renderClinicalSummaryCard } from './components/userCard.js';
@@ -595,13 +595,17 @@ const ACOES = {
   sos: () => openModal(
     `<div class="sos-modal-head">
        <h2>🚨 Emergência</h2>
-       <button type="button" class="modal-close-x" data-close-modal aria-label="Fechar janela de emergência">✕</button>
+       <button type="button" class="modal-close-x" data-a="fecharModal" data-close-modal aria-label="Fechar janela de emergência">✕</button>
      </div>
      <a class="btn sos" href="tel:192">Ligar SAMU 192</a>
      <a class="btn" href="tel:193">Ligar Bombeiros 193</a>
      <a class="btn" href="tel:+5561900000001">Ligar para Carlos (número fictício)</a>
      ${renderClinicalSummaryCard(S.idoso, S.meds)}`
   ),
+  fecharModal: () => {
+    closeModal();
+    return 'manter';
+  },
   restaurar: () => openModal(
     '<h2>Restaurar demonstração</h2><p>Todos os registros simulados voltarão ao estado inicial do MVP.</p>',
     () => resetarDemonstracao()

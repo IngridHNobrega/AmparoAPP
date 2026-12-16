@@ -30,6 +30,11 @@ export function openModal(html, onConfirm, confirmLabel = 'Confirmar') {
   }
 }
 
+export function closeModal() {
+  const dlg = $('#dlg');
+  if (dlg?.open) dlg.close();
+}
+
 export function isModalOpen() {
   return Boolean($('#dlg')?.open);
 }
