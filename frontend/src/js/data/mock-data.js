@@ -2,7 +2,7 @@
  * Dados fictícios iniciais para demonstração do MVP AmparoApp.
  * Todos os dados pessoais e clínicos abaixo são simulados.
  */
-const DEMO = {
+export const DEMO = {
   min: 540, // Relógio simulado inicial: 09:00
   perfil: null, // null exibe a tela inicial com os 3 perfis (estilo Netflix/YouTube)
   aba: 'hoje',
@@ -24,7 +24,7 @@ const DEMO = {
         nascimento: '12/04/1952 (fictício)',
         vinculo: 'Titular do cuidado',
         telefone: '(61) 90000-0010 (fictício)',
-        endereco: 'SQN 000, Bloco A, Apto 204 — Brasília-DF (simulado)',
+        endereco: 'SQN 000, Bloco A, Apto 204 — Asa Norte, Brasília-DF (simulado)',
         sangue: 'O+',
         cronicas: 'Hipertensão Arterial e Diabetes Tipo 2',
         alergias: ['Dipirona', 'AAS'],
