@@ -5,7 +5,7 @@ import { clearToast, showToast } from './components/toast.js';
 import { renderClinicalSummaryCard } from './components/userCard.js';
 import { detectAllergy } from './core/allergy.js';
 import { checkBackendHealth } from './core/api.js';
-import { DIAS_SEMANA, getWeekdayKey, parseISODate, toISODate } from './core/calendar.js';
+import { DIAS_SEMANA, addDays, getWeekdayKey, parseISODate, toISODate } from './core/calendar.js';
 import { speakText, stopSpeech } from './core/speech.js';
 import {
   S,
@@ -386,7 +386,11 @@ function abrirModalEventoCiclo(tipoInicial = 'saude') {
       }
 
       const id = Date.now();
-      const ciclo = getCicloDia(S.diaSelecionado);
+      const targetIso = periodo === 'noite' && Number(hora.slice(0, 2)) >= 18
+        ? addDays(S.diaSelecionado, -1)
+        : S.diaSelecionado;
+
+      const ciclo = getCicloDia(targetIso);
       if (tipo === 'acordar') ciclo.acordar = hora;
       if (tipo === 'dormir') ciclo.dormir = hora;
 
@@ -400,8 +404,8 @@ function abrirModalEventoCiclo(tipoInicial = 'saude') {
         autor: quem()
       });
 
-      // Se for para o dia de hoje, sincroniza também na aba Rotina
-      if (S.diaSelecionado === toISODate(new Date())) {
+      // Se o evento pertencer ao dia de hoje, sincroniza também na aba Rotina
+      if (targetIso === toISODate(new Date())) {
         S.tarefas.push({
           id: id + 1,
           hora,
@@ -415,7 +419,7 @@ function abrirModalEventoCiclo(tipoInicial = 'saude') {
       }
 
       S.periodoCiclo = periodo;
-      registrarLog(`Ciclo (${S.diaSelecionado} ${hora}): ${titulo}`);
+      registrarLog(`Ciclo (${targetIso} ${hora}): ${titulo}`);
       showToast(`"${titulo}" adicionado ao ciclo!`, 'ok');
       render();
     },
@@ -520,13 +524,15 @@ const ACOES = {
   },
   abrirEventoCiclo: () => podeEditar(showToast) && abrirModalEventoCiclo('saude'),
   atalhoCiclo: tipo => podeEditar(showToast) && abrirModalEventoCiclo(tipo),
-  detalheEvento: id => {
-    const ciclo = getCicloDia(S.diaSelecionado);
+  detalheEvento: (id, btn) => {
+    const sourceIso = btn?.dataset?.iso || S.diaSelecionado;
+    const ciclo = getCicloDia(sourceIso);
     const ev = ciclo.eventos.find(item => item.id == id);
     if (!ev) return;
     const meta = CICLO_TIPOS[ev.tipo] || { icon: '📌', label: ev.tipo };
     openModal(
       `<h2>${meta.icon} ${esc(ev.titulo)}</h2>
+       <p><strong>Data:</strong> ${esc(sourceIso)}</p>
        <p><strong>Horário:</strong> ${esc(ev.hora)} (${ev.periodo === 'dia' ? '☀️ Dia' : '🌙 Noite'})</p>
        <p><strong>Categoria:</strong> ${esc(meta.label)}</p>
        <p><strong>Registrado por:</strong> ${esc(ev.autor)}</p>

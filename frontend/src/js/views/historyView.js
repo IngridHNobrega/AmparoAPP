@@ -1,5 +1,6 @@
 import {
   DIAS_SEMANA,
+  addDays,
   formatMonthYearBR,
   getMonthGrid,
   getWeekDays,
@@ -12,23 +13,98 @@ import { toMinutes } from '../core/time.js';
 import { esc } from '../core/utils.js';
 import { CICLO_TIPOS } from '../data/mock-data.js';
 
-function getProgressForEvent(hora, periodo, acordar, dormir) {
-  const m = toMinutes(hora);
+function formatShortDayMonth(iso) {
+  const [, m, d] = iso.split('-');
+  return `${d}/${m}`;
+}
+
+function getCycleWindowAndEvents(state) {
+  const selectedISO = state.diaSelecionado;
+  const prevISO = addDays(selectedISO, -1);
+  const cicloD = getCicloDia(selectedISO);
+  const cicloPrev = getCicloDia(prevISO);
+  const periodo = state.periodoCiclo || 'dia';
 
   if (periodo === 'dia') {
-    const start = toMinutes(acordar || '06:30');
-    const end = Math.max(start + 60, toMinutes(dormir || '22:00'));
-    return Math.max(0.05, Math.min(0.95, (m - start) / (end - start)));
+    const startHHMM = cicloD.acordar || '06:30';
+    const endHHMM = cicloD.dormir || '22:00';
+    const startMin = toMinutes(startHHMM);
+    const endMin = Math.max(startMin + 60, toMinutes(endHHMM));
+
+    const eventos = cicloD.eventos
+      .filter(ev => {
+        const m = toMinutes(ev.hora);
+        if (ev.periodo === 'noite' && m < startMin) return false;
+        return ev.periodo === 'dia' || (m >= startMin && m <= endMin && ev.tipo !== 'dormir');
+      })
+      .map(ev => ({
+        ...ev,
+        sourceIso: selectedISO,
+        t: Math.max(0.05, Math.min(0.95, (toMinutes(ev.hora) - startMin) / (endMin - startMin)))
+      }))
+      .sort((a, b) => a.t - b.t);
+
+    return {
+      periodo,
+      startHHMM,
+      endHHMM,
+      startSub: `Acordar (${formatShortDayMonth(selectedISO)})`,
+      endSub: `Dormir (${formatShortDayMonth(selectedISO)})`,
+      scopeLabel: `Ciclo do dia ${formatShortDayMonth(selectedISO)}`,
+      eventos
+    };
   }
 
-  const nightStart = 18 * 60;
-  const wakeNextDay = toMinutes(acordar || '06:30') + 24 * 60;
-  const normalized = m < 12 * 60 ? m + 24 * 60 : m;
-  return Math.max(0.05, Math.min(0.95, (normalized - nightStart) / (wakeNextDay - nightStart)));
+  // Ciclo noturno: do horário de dormir do dia anterior (D-1) até o despertar do dia selecionado (D)
+  const startHHMM = cicloPrev.dormir || '22:00';
+  const endHHMM = cicloD.acordar || '06:30';
+  const startMin = toMinutes(startHHMM);
+  const endMinNextDay = toMinutes(endHHMM) + 24 * 60;
+  const span = Math.max(60, endMinNextDay - startMin);
+
+  const prevNightEvents = cicloPrev.eventos
+    .filter(ev => {
+      const m = toMinutes(ev.hora);
+      return ev.tipo === 'dormir' || (m >= startMin && (ev.periodo === 'noite' || m >= 18 * 60));
+    })
+    .map(ev => {
+      const normMin = toMinutes(ev.hora) < 12 * 60 ? toMinutes(ev.hora) + 24 * 60 : toMinutes(ev.hora);
+      return {
+        ...ev,
+        sourceIso: prevISO,
+        t: Math.max(0.05, Math.min(0.95, (normMin - startMin) / span))
+      };
+    });
+
+  const madrugadaEvents = cicloD.eventos
+    .filter(ev => {
+      const m = toMinutes(ev.hora);
+      return m <= toMinutes(endHHMM) && (ev.periodo === 'noite' || ev.tipo === 'acordar' || m < toMinutes(endHHMM));
+    })
+    .map(ev => {
+      const normMin = toMinutes(ev.hora) + 24 * 60;
+      return {
+        ...ev,
+        sourceIso: selectedISO,
+        t: Math.max(0.05, Math.min(0.95, (normMin - startMin) / span))
+      };
+    });
+
+  const eventos = [...prevNightEvents, ...madrugadaEvents].sort((a, b) => a.t - b.t);
+
+  return {
+    periodo,
+    startHHMM,
+    endHHMM,
+    startSub: `Dormir (${formatShortDayMonth(prevISO)})`,
+    endSub: `Acordar (${formatShortDayMonth(selectedISO)})`,
+    scopeLabel: `Madrugada ${formatShortDayMonth(prevISO)} → ${formatShortDayMonth(selectedISO)}`,
+    eventos
+  };
 }
 
 /**
- * Espalha os nós ao longo do arco de 260° para impedir sobreposição de ícones/horários.
+ * Espalha os nós ao longo do arco de 264° para impedir sobreposição de ícones/horários.
  */
 function spreadNodes(items, minGap = 0.115) {
   if (!items.length) return [];
@@ -91,22 +167,14 @@ function getNextMedInfo() {
   };
 }
 
-function renderNapperArc(state, ciclo, periodo) {
+function renderNapperArc(state, cycleData) {
   const cx = 210;
   const cy = 205;
   const radius = 158;
-  const startDeg = 138; // Bottom-left em SVG (y para baixo)
-  const sweepDeg = 264; // Arco de 264° passando pelo topo até bottom-right
+  const startDeg = 138;
+  const sweepDeg = 264;
 
-  const eventosPeriodo = [...ciclo.eventos]
-    .filter(ev => ev.periodo === periodo)
-    .sort((a, b) => a.hora.localeCompare(b.hora))
-    .map(ev => ({
-      ...ev,
-      t: getProgressForEvent(ev.hora, periodo, ciclo.acordar, ciclo.dormir)
-    }));
-
-  const positioned = spreadNodes(eventosPeriodo, 0.11);
+  const positioned = spreadNodes(cycleData.eventos, 0.115);
 
   const toXY = (deg, r = radius) => {
     const rad = (deg * Math.PI) / 180;
@@ -119,59 +187,62 @@ function renderNapperArc(state, ciclo, periodo) {
   const pStart = toXY(startDeg);
   const pEnd = toXY(startDeg + sweepDeg);
 
-  // Marcador do horário atual ao longo do arco
+  // Posição atual aproximada dentro do ciclo ativo
   const nowMin = agora();
-  const nowHHMM = `${String(Math.floor(nowMin / 60) % 24).padStart(2, '0')}:${String(nowMin % 60).padStart(2, '0')}`;
-  const tNow = getProgressForEvent(nowHHMM, periodo, ciclo.acordar, ciclo.dormir);
+  const startMin = toMinutes(cycleData.startHHMM);
+  const endRaw = toMinutes(cycleData.endHHMM);
+  const endMin = cycleData.periodo === 'noite' ? endRaw + 24 * 60 : Math.max(startMin + 60, endRaw);
+  const nowNorm = cycleData.periodo === 'noite' && nowMin < 12 * 60 ? nowMin + 24 * 60 : nowMin;
+  const tNow = Math.max(0.02, Math.min(0.98, (nowNorm - startMin) / Math.max(60, endMin - startMin)));
   const pNow = toXY(startDeg + tNow * sweepDeg, radius);
 
   const nodesSvg = positioned.map(ev => {
-    const tipoMeta = CICLO_TIPOS[ev.tipo] || { icon: '📌', cor: '#818CF8', label: ev.tipo };
+    const tipoMeta = CICLO_TIPOS[ev.tipo] || { icon: '📌', cor: '#4DB596', label: ev.tipo };
     const deg = startDeg + ev.tAdj * sweepDeg;
     const pos = toXY(deg, radius);
     const labelPos = toXY(deg, radius + 34);
 
     return `
-      <g class="napper-node" data-a="detalheEvento" data-id="${ev.id}" role="button" tabindex="0"
-         aria-label="${esc(ev.hora)} - ${esc(ev.titulo)}">
+      <g class="napper-node" data-a="detalheEvento" data-id="${ev.id}" data-iso="${esc(ev.sourceIso)}"
+         role="button" tabindex="0" aria-label="${esc(ev.hora)} - ${esc(ev.titulo)}">
         <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="22"
-                fill="#1D1942" stroke="${tipoMeta.cor}" stroke-width="3.5"/>
+                fill="#0B2E2B" stroke="${tipoMeta.cor}" stroke-width="3.5"/>
         <text x="${pos.x.toFixed(1)}" y="${(pos.y + 7).toFixed(1)}"
               text-anchor="middle" font-size="20">${tipoMeta.icon}</text>
         <text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 4).toFixed(1)}"
-              text-anchor="middle" font-size="11.5" font-weight="700" fill="#CBD5E1">${esc(ev.hora)}</text>
+              text-anchor="middle" font-size="11.5" font-weight="700" fill="#D1FAE5">${esc(ev.hora)}</text>
       </g>`;
   }).join('');
 
   const medInfo = getNextMedInfo();
-  const wakeTime = ciclo.acordar || '06:30';
-  const sleepTime = ciclo.dormir || '22:00';
 
   return `
     <div class="napper-arc-stage">
+      <div class="napper-scope-pill">${esc(cycleData.scopeLabel)}</div>
+
       <svg class="napper-arc-svg" viewBox="0 0 420 390" role="img"
-           aria-label="Ciclo em arco do dia ${esc(state.diaSelecionado)}">
-        <!-- Trilha larga inspirada no Napper -->
+           aria-label="${esc(cycleData.scopeLabel)}">
+        <!-- Trilha larga em verde sálvia translúcido -->
         <path d="M ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A ${radius} ${radius} 0 1 1 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}"
               fill="none"
-              stroke="rgba(165, 180, 252, 0.16)"
+              stroke="rgba(77, 181, 150, 0.2)"
               stroke-width="26"
               stroke-linecap="round"/>
 
-        <!-- Progresso até o momento atual -->
+        <!-- Arco interno ativo -->
         <path d="M ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A ${radius} ${radius} 0 1 1 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}"
               fill="none"
-              stroke="${periodo === 'noite' ? 'rgba(129, 140, 248, 0.42)' : 'rgba(99, 102, 241, 0.35)'}"
+              stroke="${cycleData.periodo === 'noite' ? 'rgba(45, 212, 191, 0.42)' : 'rgba(77, 181, 150, 0.48)'}"
               stroke-width="10"
               stroke-linecap="round"/>
 
-        <!-- Indicador sutil do horário atual -->
-        <circle cx="${pNow.x.toFixed(1)}" cy="${pNow.y.toFixed(1)}" r="6" fill="#FDE68A" opacity="0.9"/>
+        <!-- Marcador âmbar do horário atual -->
+        <circle cx="${pNow.x.toFixed(1)}" cy="${pNow.y.toFixed(1)}" r="6" fill="#F59E0B" opacity="0.95"/>
 
         ${nodesSvg}
       </svg>
 
-      <!-- Centro do arco: Próximo medicamento em XX min -->
+      <!-- Centro do arco: Próximo medicamento -->
       <div class="napper-center-readout">
         <span class="napper-eyebrow">${esc(medInfo.eyebrow)}</span>
         <strong class="napper-countdown">${esc(medInfo.main)}</strong>
@@ -181,22 +252,22 @@ function renderNapperArc(state, ciclo, periodo) {
       <!-- Endpoints Sol (Dia) e Lua (Noite) na base do arco -->
       <div class="napper-endpoints">
         <button type="button"
-                class="napper-endpoint-btn ${periodo === 'dia' ? 'is-active-sun' : ''}"
+                class="napper-endpoint-btn ${cycleData.periodo === 'dia' ? 'is-active-sun' : ''}"
                 data-a="cicloPeriodo"
                 data-id="dia"
-                aria-pressed="${periodo === 'dia'}">
+                aria-pressed="${cycleData.periodo === 'dia'}">
           <span class="endpoint-circle sun-circle" aria-hidden="true">☀️</span>
-          <span class="endpoint-time">${esc(wakeTime)}</span>
+          <span class="endpoint-time">${esc(cycleData.startHHMM)}</span>
           <span class="endpoint-label">Dia</span>
         </button>
 
         <button type="button"
-                class="napper-endpoint-btn ${periodo === 'noite' ? 'is-active-moon' : ''}"
+                class="napper-endpoint-btn ${cycleData.periodo === 'noite' ? 'is-active-moon' : ''}"
                 data-a="cicloPeriodo"
                 data-id="noite"
-                aria-pressed="${periodo === 'noite'}">
+                aria-pressed="${cycleData.periodo === 'noite'}">
           <span class="endpoint-circle moon-circle" aria-hidden="true">🌙</span>
-          <span class="endpoint-time">${esc(sleepTime)}</span>
+          <span class="endpoint-time">${esc(cycleData.endHHMM)}</span>
           <span class="endpoint-label">Noite</span>
         </button>
       </div>
@@ -277,14 +348,11 @@ function renderFullScreenCalendarModal(state) {
 }
 
 export function renderHistoryView(state) {
-  const ciclo = getCicloDia(state.diaSelecionado);
-  const periodo = state.periodoCiclo || 'dia';
-
+  const cycleData = getCycleWindowAndEvents(state);
   const diaKey = getWeekdayKey(state.diaSelecionado);
   const dosesDia = getDosesDia(diaKey);
   const tomadosCount = state.meds.filter(m => dosesDia[m.id]?.st === 'Tomado').length;
-  const totalEventosDia = ciclo.eventos.length;
-  const ultimoSinal = [...ciclo.eventos].reverse().find(e => e.tipo === 'sinais' || e.tipo === 'saude');
+  const ultimoSinal = [...cycleData.eventos].reverse().find(e => e.tipo === 'sinais' || e.tipo === 'saude');
 
   return `
     <section class="napper-history-screen" aria-label="Ciclo diário em meia-lua">
@@ -292,7 +360,7 @@ export function renderHistoryView(state) {
       ${state.calendarioAberto ? renderFullScreenCalendarModal(state) : ''}
 
       <div class="napper-canvas">
-        ${renderNapperArc(state, ciclo, periodo)}
+        ${renderNapperArc(state, cycleData)}
 
         <!-- 3 indicadores circulares compactos inspirados no Napper -->
         <div class="napper-mini-metrics">
@@ -306,11 +374,11 @@ export function renderHistoryView(state) {
           </div>
           <div class="napper-metric-item">
             <span class="napper-metric-circle" aria-hidden="true">🗓️</span>
-            <span>${totalEventosDia} no ciclo</span>
+            <span>${cycleData.eventos.length} no ciclo</span>
           </div>
         </div>
 
-        <!-- Botão "+" central inspirado no Napper para adicionar eventos iguais aos da Rotina -->
+        <!-- Botão "+" central inspirado no Napper -->
         <div class="napper-plus-wrap">
           <button type="button"
                   class="napper-plus-btn"

@@ -238,12 +238,13 @@ export const DEMO = {
       acordar: '06:30',
       dormir: '22:00',
       eventos: [
+        { id: 100, hora: '02:20', periodo: 'noite', tipo: 'enfermagem', titulo: 'Acordou para beber água', detalhe: 'Voltou a dormir em 10 min', autor: 'Marta' },
         { id: 101, hora: '06:30', periodo: 'dia', tipo: 'acordar', titulo: 'Acordou bem disposta', detalhe: 'Dormiu 8h seguidas', autor: 'Marta' },
         { id: 102, hora: '07:05', periodo: 'dia', tipo: 'remedio', titulo: 'Metformina 500 mg', detalhe: 'Administrado após o café', autor: 'Dona Helena' },
         { id: 103, hora: '08:15', periodo: 'dia', tipo: 'banho', titulo: 'Banho matinal', detalhe: 'Sem intercorrências', autor: 'Marta' },
         { id: 104, hora: '08:50', periodo: 'dia', tipo: 'sinais', titulo: 'Pressão 126x80 • Glicemia 112', detalhe: 'Valores dentro da meta', autor: 'Marta' },
-        { id: 105, hora: '19:45', periodo: 'noite', tipo: 'jantar', titulo: 'Jantar previsto', detalhe: 'Sopa leve de legumes', autor: 'Carlos' },
-        { id: 106, hora: '21:00', periodo: 'noite', tipo: 'remedio', titulo: 'Sinvastatina 20 mg', detalhe: 'Horário noturno programado', autor: 'Sistema' }
+        { id: 105, hora: '19:45', periodo: 'dia', tipo: 'jantar', titulo: 'Jantar previsto', detalhe: 'Sopa leve de legumes', autor: 'Carlos' },
+        { id: 106, hora: '21:00', periodo: 'dia', tipo: 'remedio', titulo: 'Sinvastatina 20 mg', detalhe: 'Horário noturno programado', autor: 'Sistema' }
       ]
     },
     [ONTEM_ISO]: {
@@ -255,9 +256,9 @@ export const DEMO = {
         { id: 203, hora: '09:30', periodo: 'dia', tipo: 'banho', titulo: 'Banho e troca de curativo', detalhe: 'Procedimento de rotina', autor: 'Marta' },
         { id: 204, hora: '12:15', periodo: 'dia', tipo: 'almoco', titulo: 'Almoço completo', detalhe: 'Boa aceitação alimentar', autor: 'Marta' },
         { id: 205, hora: '16:00', periodo: 'dia', tipo: 'lanche', titulo: 'Lanche da tarde', detalhe: 'Mamão e chá de camomila', autor: 'Marta' },
-        { id: 206, hora: '19:30', periodo: 'noite', tipo: 'jantar', titulo: 'Jantar leve', detalhe: 'Omelete com legumes', autor: 'Carlos' },
-        { id: 207, hora: '21:00', periodo: 'noite', tipo: 'remedio', titulo: 'Sinvastatina 20 mg', detalhe: 'Confirmado', autor: 'Dona Helena' },
-        { id: 208, hora: '22:15', periodo: 'noite', tipo: 'dormir', titulo: 'Dormiu tranquila', detalhe: 'Quarto ventilado', autor: 'Carlos' }
+        { id: 206, hora: '19:30', periodo: 'dia', tipo: 'jantar', titulo: 'Jantar leve', detalhe: 'Omelete com legumes', autor: 'Carlos' },
+        { id: 207, hora: '21:00', periodo: 'dia', tipo: 'remedio', titulo: 'Sinvastatina 20 mg', detalhe: 'Confirmado', autor: 'Dona Helena' },
+        { id: 208, hora: '22:15', periodo: 'noite', tipo: 'dormir', titulo: 'Foi dormir às 22:15', detalhe: 'Quarto ventilado', autor: 'Carlos' }
       ]
     },
     [ANTEONTEM_ISO]: {

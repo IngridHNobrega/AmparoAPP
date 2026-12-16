@@ -335,7 +335,7 @@ h3 { font-size: 1em; }
 
 .quad-remedios { border-top: 6px solid #1E6B52; }
 .quad-rotina { border-top: 6px solid #0F4C5C; }
-.quad-historico { border-top: 6px solid #5B5FC7; }
+.quad-historico { border-top: 6px solid #124E48; }
 .quad-ficha { border-top: 6px solid #B45309; }
 
 /* Cabeçalho padrão de seções */
@@ -604,11 +604,11 @@ h3 { font-size: 1em; }
   min-height: 44px;
 }
 
-/* Modo Napper — Histórico Cíclico (80% da tela dedicado ao arco) */
+/* Modo Napper — Histórico Cíclico em Verde Escuro (compatível com a marca AmparoApp) */
 #app.modo-napper {
-  background: radial-gradient(circle at 50% 35%, #231E54 0%, #141230 58%, #0E0C22 100%);
+  background: radial-gradient(circle at 50% 35%, #124E48 0%, #0A2E2B 58%, #061D1B 100%);
   color: #F8FAFC;
-  border-color: #2E2961;
+  border-color: #1E6B52;
   padding: 12px 14px 150px;
 }
 
@@ -641,8 +641,8 @@ h3 { font-size: 1em; }
   margin-top: 0;
   padding: 4px 12px 4px 4px;
   border-radius: 999px;
-  border: 1px solid rgba(199, 210, 254, 0.35);
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(77, 181, 150, 0.45);
+  background: rgba(230, 244, 239, 0.12);
   color: #F8FAFC;
   display: inline-flex;
   align-items: center;
@@ -653,7 +653,7 @@ h3 { font-size: 1em; }
 .napper-user-pill .avatar-mini {
   width: 36px;
   height: 36px;
-  border-color: #A5B4FC;
+  border-color: #4DB596;
 }
 
 /* Calendário semanal Clue sem botões extras */
@@ -661,8 +661,8 @@ h3 { font-size: 1em; }
   margin-top: 10px;
   padding: 8px 10px 10px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(199, 210, 254, 0.16);
+  background: rgba(230, 244, 239, 0.08);
+  border: 1px solid rgba(77, 181, 150, 0.25);
 }
 
 .clue-month-clickable {
@@ -671,7 +671,7 @@ h3 { font-size: 1em; }
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 0.86em;
-  color: #E0E7FF;
+  color: #E6F4EF;
   padding: 4px 0 8px;
   cursor: pointer;
 }
@@ -688,7 +688,7 @@ h3 { font-size: 1em; }
   text-align: center;
   font-size: 0.78em;
   font-weight: 700;
-  color: #C7D2FE;
+  color: #A7F3D0;
   margin: 10px 0 8px;
 }
 
@@ -702,9 +702,9 @@ h3 { font-size: 1em; }
   padding: 4px 2px;
   min-height: 48px;
   border-radius: 12px;
-  border: 1px solid rgba(199, 210, 254, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: #E2E8F0;
+  border: 1px solid rgba(77, 181, 150, 0.24);
+  background: rgba(230, 244, 239, 0.07);
+  color: #E6F4EF;
 }
 
 .clue-day-pill.is-today {
@@ -712,8 +712,8 @@ h3 { font-size: 1em; }
 }
 
 .clue-day-pill.is-selected {
-  background: #6366F1;
-  border-color: #A5B4FC;
+  background: #1E6B52;
+  border-color: #4DB596;
   color: #FFFFFF;
 }
 
@@ -747,7 +747,7 @@ h3 { font-size: 1em; }
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: #141230;
+  background: #082422;
   color: #F8FAFC;
   padding: 18px 16px 24px;
   display: flex;
@@ -793,6 +793,14 @@ h3 { font-size: 1em; }
   margin: 0 auto;
 }
 
+.napper-scope-pill {
+  text-align: center;
+  font-size: 0.76em;
+  font-weight: 700;
+  color: #A7F3D0;
+  margin-bottom: 2px;
+}
+
 .napper-arc-svg {
   width: 100%;
   height: auto;
@@ -806,7 +814,7 @@ h3 { font-size: 1em; }
 .napper-center-readout {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 52%;
   transform: translate(-50%, -52%);
   width: 64%;
   text-align: center;
@@ -819,7 +827,7 @@ h3 { font-size: 1em; }
 
 .napper-eyebrow {
   font-size: 0.78em;
-  color: #C7D2FE;
+  color: #A7F3D0;
 }
 
 .napper-countdown {
@@ -832,7 +840,7 @@ h3 { font-size: 1em; }
 
 .napper-sub {
   font-size: 0.76em;
-  color: #CBD5E1;
+  color: #E6F4EF;
 }
 
 .napper-endpoints {
@@ -852,7 +860,7 @@ h3 { font-size: 1em; }
   padding: 4px 10px;
   border: 0;
   background: transparent;
-  color: #E2E8F0;
+  color: #E6F4EF;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -867,8 +875,8 @@ h3 { font-size: 1em; }
   align-items: center;
   justify-content: center;
   font-size: 1.25em;
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(230, 244, 239, 0.1);
+  border: 2px solid rgba(77, 181, 150, 0.3);
 }
 
 .napper-endpoint-btn.is-active-sun .endpoint-circle {
@@ -878,9 +886,9 @@ h3 { font-size: 1em; }
 }
 
 .napper-endpoint-btn.is-active-moon .endpoint-circle {
-  background: rgba(99, 102, 241, 0.3);
-  border-color: #818CF8;
-  box-shadow: 0 0 14px rgba(129, 140, 248, 0.5);
+  background: rgba(77, 181, 150, 0.28);
+  border-color: #4DB596;
+  box-shadow: 0 0 14px rgba(77, 181, 150, 0.5);
 }
 
 .endpoint-time {
@@ -891,7 +899,7 @@ h3 { font-size: 1em; }
 
 .endpoint-label {
   font-size: 0.68em;
-  color: #CBD5E1;
+  color: #A7F3D0;
 }
 
 .napper-mini-metrics {
@@ -908,15 +916,15 @@ h3 { font-size: 1em; }
   align-items: center;
   gap: 5px;
   font-size: 0.74em;
-  color: #C7D2FE;
+  color: #A7F3D0;
 }
 
 .napper-metric-circle {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(199, 210, 254, 0.2);
+  background: rgba(230, 244, 239, 0.1);
+  border: 1px solid rgba(77, 181, 150, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -934,12 +942,12 @@ h3 { font-size: 1em; }
   margin-top: 0;
   border-radius: 50%;
   border: 0;
-  background: radial-gradient(circle at 30% 30%, #E0E7FF 0%, #A5B4FC 100%);
-  color: #1E1B4B;
+  background: radial-gradient(circle at 30% 30%, #E6F4EF 0%, #4DB596 100%);
+  color: #061D1B;
   font-size: 2em;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 0 24px rgba(165, 180, 252, 0.55);
+  box-shadow: 0 0 24px rgba(77, 181, 150, 0.55);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1206,19 +1214,19 @@ footer.oculto {
 }
 
 footer.footer-napper {
-  background: rgba(18, 16, 44, 0.96);
-  border-top-color: #2E2961;
+  background: rgba(6, 29, 27, 0.96);
+  border-top-color: #1E6B52;
 }
 
 footer.footer-napper nav button {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(199, 210, 254, 0.25);
-  color: #E2E8F0;
+  background: rgba(230, 244, 239, 0.08);
+  border-color: rgba(77, 181, 150, 0.3);
+  color: #E6F4EF;
 }
 
 footer.footer-napper nav button[aria-current=page] {
-  background: #6366F1;
-  border-color: #A5B4FC;
+  background: #1E6B52;
+  border-color: #4DB596;
   color: #FFFFFF;
 }
 
