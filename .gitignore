@@ -1,0 +1,19 @@
+# Dependências e ambiente
+node_modules/
+.env
+.env.local
+.env.*.local
+
+# Logs e cache
+*.log
+npm-debug.log*
+.cache/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Artefatos compactados temporários
+*.tmp

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AmparoApp</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>:root{--color-primary:#0F4C5C;--color-primary-hover:#0A3642;--color-secondary:#1E6B52;--color-secondary-light:#E6F4EF;--color-bg-page:#FAF8F5;--color-bg-card:#FFF;--color-border:#CBD5E1;--color-warning:#B45309;--color-warning-light:#FEF3C7;--color-danger:#B91C1C;--color-danger-strong:#991B1B;--color-danger-light:#FEE2E2;--color-text-primary:#1A202C;--color-text-secondary:#334155;--font-heading:'Plus Jakarta Sans',system-ui,sans-serif;--font-body:'Atkinson Hyperlegible',system-ui,sans-serif;--font-size-base:18px;--alvo:52px}
+body.modo-idoso{--font-size-base:22px;--alvo:64px}
+</style><style>*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg-page);color:var(--color-text-primary);font:var(--font-size-base)/1.5 var(--font-body);text-align:left}
+#app{max-width:480px;margin:auto;min-height:100vh;border-inline:2px solid var(--color-border);padding:16px 16px 260px}
+h1,h2,h3{font-family:var(--font-heading);line-height:1.5;margin:8px 0}h1{font-size:1.3em}h2{font-size:1.15em}h3{font-size:1em}
+.logo{width:100%;max-width:280px;display:block}
+.card{background:var(--color-bg-card);border:2px solid var(--color-border);border-radius:12px;padding:16px;margin:16px 0;overflow-wrap:anywhere}
+.hora{font:800 1.8em var(--font-heading);color:var(--color-primary)}
+button,select,input,textarea,a.btn{font:inherit;min-height:var(--alvo);width:100%;margin-top:12px;border-radius:10px;border:2px solid var(--color-primary);padding:8px 12px;background:#fff;color:var(--color-primary)}
+button,a.btn{font-weight:700;cursor:pointer}a.btn{display:block;text-align:center;text-decoration:none;line-height:2}
+.pri{background:var(--color-primary);color:#fff}.pri:hover{background:var(--color-primary-hover)}
+input[type=checkbox]{width:28px;min-height:28px;margin-right:12px;vertical-align:middle}label{display:block;margin-top:12px}
+:focus-visible{outline:4px solid var(--color-warning);outline-offset:2px}
+.ok{background:var(--color-secondary-light);border-color:var(--color-secondary)}
+.aviso{background:var(--color-warning-light);border-color:var(--color-warning)}
+.alerta{background:var(--color-danger-light);border-color:var(--color-danger)}
+.sos{background:var(--color-danger-strong);border-color:var(--color-danger-strong);color:#fff;margin:0}
+footer{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;background:#fff;border-top:2px solid var(--color-border);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+nav{display:flex;gap:12px}nav button{font-size:.75em;padding:4px}nav button[aria-current=page]{background:var(--color-primary);color:#fff}
+dialog{width:min(440px,94vw);border:2px solid var(--color-primary);border-radius:12px;color:inherit}
+#toast:not(:empty){position:sticky;top:8px;z-index:2}
+@media print{footer,#topo,button,select,#toast{display:none!important}#app{border:0;max-width:none;padding:0}}
+</style></head>
+<body><div id="app">
+<header><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjYwIDAgMTE5MCAzMTYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iQW1wYXJvQXBwLCBjdWlkYWRvIGUgYXV0b25vbWlhIj4KPHJlY3QgeD0iNzgiIHk9IjE3IiB3aWR0aD0iMjgyIiBoZWlnaHQ9IjI4MiIgcng9IjcwIiBmaWxsPSIjMEY0QzVDIi8+CjxjaXJjbGUgY3g9IjE3NCIgY3k9IjExMCIgcj0iMjIiIGZpbGw9IiNGNTlFMEIiLz4KPHBhdGggZD0iTTE1NyAyMDJDMTYxIDE0MiAyMTIgMTAxIDI4MCAxMTJDMjY0IDE3NiAyMjAgMjA0IDE1NyAyMDJaIiBmaWxsPSIjRTZGNEVGIi8+CjxwYXRoIGQ9Ik0xNjYgMjIwQzIyMCAyMTAgMjY1IDE4MCAyOTAgMTMyQzI5NCAyMDUgMjQwIDI1MCAxODIgMjM1WiIgZmlsbD0iIzREQjU5NiIvPgo8ZyBmb250LWZhbWlseT0iJ1BsdXMgSmFrYXJ0YSBTYW5zJyxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIj4KPHRleHQgeD0iNDIyIiB5PSIxOTAiIGZvbnQtc2l6ZT0iMTI0IiB0ZXh0TGVuZ3RoPSI4MTgiIGxlbmd0aEFkanVzdD0ic3BhY2luZ0FuZEdseXBocyIgZmlsbD0iIzBGNEM1QyI+QW1wYXJvPHRzcGFuIGZpbGw9IiMxRTZCNTIiPkFwcDwvdHNwYW4+PC90ZXh0Pgo8dGV4dCB4PSI0MjciIHk9IjI2MSIgZm9udC1zaXplPSI0NSIgZm9udC13ZWlnaHQ9IjcwMCIgdGV4dExlbmd0aD0iNjY0IiBsZW5ndGhBZGp1c3Q9InNwYWNpbmdBbmRHbHlwaHMiIGZpbGw9IiMzMzQxNTUiPkNVSURBRE8gRSBBVVRPTk9NSUE8L3RleHQ+PC9nPjwvc3ZnPgo=" alt="AmparoApp, cuidado e autonomia">
+<div id="topo"><label>Ver como<select id="perfil"><option value="idoso">Dona Helena (idosa)</option><option value="tutor">Carlos (tutor familiar)</option><option value="cuidador">Marta (cuidadora)</option><option value="visual">Ana (visualizadora)</option></select></label><button id="modo" data-a="modo"></button><button data-a="restaurar">Restaurar Dados de Demonstração</button></div>
+<p id="relogio"></p></header>
+<div id="toast" aria-live="polite"></div><main id="tela"></main></div>
+<footer><button class="sos" data-a="sos">🚨 Emergência</button><nav aria-label="Navegação principal"></nav></footer>
+<dialog id="dlg" aria-label="Janela de confirmação"></dialog>
+<script>const DEMO={
+min:540, // relógio simulado: 09:00
+perfil:'idoso',aba:'hoje',modo:true,periodo:7,link:null,
+idoso:{nome:'Helena Ribeiro',idade:74,sangue:'O+',cronicas:'Hipertensão e diabetes tipo 2',alergias:['Dipirona','AAS'],sus:'000 0000 0000 000 (fictício)',endereco:'SQN 000, Bloco A, Brasília-DF (localização simulada)'},
+rede:[{nome:'Carlos',papel:'Administrador'},{nome:'Marta',papel:'Cuidador'},{nome:'Ana',papel:'Visualizador'}],
+meds:[
+{id:1,hora:'07:00',nome:'Metformina',principio:'Cloridrato de metformina',dose:'500 mg',via:'Oral',dur:'Contínuo',cor:'comprimido branco oval',critico:true},
+{id:2,hora:'08:00',nome:'Losartana',principio:'Losartana potássica',dose:'50 mg',via:'Oral',dur:'Contínuo',cor:'comprimido branco redondo',critico:true},
+{id:3,hora:'14:00',nome:'Cálcio + Vitamina D',principio:'Carbonato de cálcio',dose:'600 mg',via:'Oral',dur:'90 dias',cor:'comprimido bege',critico:false},
+{id:4,hora:'21:00',nome:'Sinvastatina',principio:'Sinvastatina',dose:'20 mg',via:'Oral',dur:'Contínuo',cor:'comprimido rosa',critico:true}],
+doses:{},
+tarefas:[['Hidratação','Beber um copo de água','Marta'],['Alimentação','Café da manhã','Marta'],['Higiene pessoal','Banho','Marta'],['Caminhada','Caminhar 20 minutos','Carlos']].map((t,i)=>({id:i,cat:t[0],txt:t[1],resp:t[2],status:'Pendente'})),
+agenda:[{data:'18/12 às 10:00',esp:'Cardiologia',medico:'Dra. Paula Lima',local:'UBS Asa Norte, sala 3',preparo:'Levar os exames anteriores.'},{data:'22/12 às 07:30',esp:'Exame de sangue',medico:'Laboratório',local:'Laboratório Central, Asa Sul',preparo:'Jejum de 8 horas.'}],
+sinais:[{quando:'14/12',v:'Pressão 128x82, glicemia 110'},{quando:'15/12',v:'Pressão 132x84, glicemia 118'}],
+adesao:{7:92,15:89,30:87,90:85},
+hist:[{id:1,min:420,autor:'Sistema',txt:'Lembrete da Metformina 500 mg enviado'}]
+};
+</script><script>const K='amparo-v1',$=s=>document.querySelector(s),inicio=Date.now();
+const clone=()=>structuredClone(DEMO);
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch{}S=S||clone();
+const base=S.min;
+const agora=()=>base+Math.floor((Date.now()-inicio)/60000);
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const min=h=>+h.slice(0,2)*60+ +h.slice(3);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const quem=()=>({idoso:'Dona Helena',tutor:'Carlos',cuidador:'Marta',visual:'Ana'}[S.perfil]);
+const pode=()=>S.perfil!=='visual'||(aviso('Perfil Visualizador não pode alterar dados.'),false);
+const admin=()=>S.perfil==='tutor';
+function salvar(){S.min=agora();try{localStorage.setItem(K,JSON.stringify(S))}catch{}}
+function log(txt,extra={}){S.hist.unshift({id:Date.now(),min:agora(),autor:quem(),txt,...extra})}
+function aviso(t){$('#toast').innerHTML=`<div class="card aviso">${esc(t)}<button data-a="fechaToast">Entendi</button></div>`}
+function falar(t){if(!window.speechSynthesis)return aviso('Este navegador não tem leitura por voz.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.9;speechSynthesis.speak(u)}
+function modal(html,ok){const d=$('#dlg');d.innerHTML=html+(ok?'<button class="pri" id="ok">Confirmar</button>':'')+'<button id="nao">Fechar</button>';d.showModal();$('#nao').onclick=()=>d.close();if(ok)$('#ok').onclick=()=>{if(ok()!==false){d.close();render()}}}
+const turno=h=>min(h)<720?'☀️ Manhã':min(h)<1080?'🌤️ Tarde':'🌙 Noite';
+function cardMed(m){const d=S.doses[m.id],atraso=!d&&m.critico&&agora()-min(m.hora)>30;
+return `<article class="card ${d?.st==='Tomado'?'ok':atraso?'alerta':d?'aviso':''}"><div class="hora">${m.hora}</div><div>${turno(m.hora)}</div><h3>${esc(m.nome)} ${esc(m.dose)}</h3><p>${esc(m.via)}, ${esc(m.cor)}</p>
+${atraso?`<p><b>Atrasado há mais de 30 minutos.</b> Alerta prioritário enviado a Carlos (simulação).</p>`:''}
+${d?.st==='Tomado'?`<p role="status"><b>Medicamento já administrado por ${d.por} às ${d.h}</b></p><button data-a="tomar" data-id="${m.id}">Confirmar novamente</button>`:
+`${d?`<p><b>${d.st}</b> por ${d.por} às ${d.h}. ${esc(d.motivo||'')}</p>`:''}<button class="pri" data-a="tomar" data-id="${m.id}">${S.perfil==='idoso'?'Confirmar que Tomei':'Confirmar administração'}</button><button data-a="adiar" data-id="${m.id}">Adiar</button><button data-a="nao" data-id="${m.id}">Não administrado</button>`}
+${admin()?`<button data-a="excluir" data-id="${m.id}">Excluir medicamento</button>`:''}</article>`}
+const lembrete=()=>{const m=[...S.meds].sort((a,b)=>a.hora.localeCompare(b.hora)).find(m=>S.doses[m.id]?.st!=='Tomado');return m?`Próximo remédio: ${m.nome}, ${m.dose}, horário ${m.hora}.`:`Todos os remédios foram confirmados. Próximo compromisso: ${S.agenda[0].esp}, ${S.agenda[0].data}.`};
+const telas={
+hoje:()=>`<h2>Remédios de hoje</h2>${S.modo?'<button data-a="ouvir">🔊 Ouvir Lembrete</button>':''}${[...S.meds].sort((a,b)=>a.hora.localeCompare(b.hora)).map(cardMed).join('')}
+${S.perfil==='idoso'?'':`<div class="card"><h3>Cadastrar medicamento</h3>${[['nome','Nome'],['principio','Princípio ativo'],['dose','Dosagem'],['via','Via'],['dur','Duração'],['cor','Aparência']].map(([i,l])=>`<label>${l}<input id="f-${i}"></label>`).join('')}<label>Horário<input id="f-hora" type="time"></label><label><input id="f-critico" type="checkbox">Uso contínuo ou crítico</label><button class="pri" data-a="cadastrar">Salvar medicamento</button></div>`}`,
+rotina:()=>`<h2>Cuidados do dia</h2>${S.tarefas.map(t=>`<div class="card ${t.status==='Concluído'?'ok':''}"><h3>${t.cat}</h3><p>${t.txt}<br>Responsável: ${t.resp}<br>Situação: <b>${t.status}</b></p>${t.status==='Concluído'?'':`<button class="pri" data-a="tarefa" data-id="${t.id}">${t.status==='Pendente'?'Começar':'Concluir'}</button>`}${admin()?`<label>Atribuir a<select data-resp="${t.id}">${S.rede.map(r=>`<option ${r.nome===t.resp?'selected':''}>${r.nome}</option>`).join('')}</select></label>`:''}</div>`).join('')}
+<div class="card"><h3>Sinais vitais</h3><label>Pressão (ex.: 120x80)<input id="pa"></label><label>Glicemia (mg/dL)<input id="gl" type="number"></label><button class="pri" data-a="sinais">Registrar sinais</button></div>
+<h2>Consultas e exames</h2>${S.agenda.map(a=>`<div class="card"><h3>${a.data}: ${a.esp}</h3><p>${a.medico}<br>${a.local}<br>Preparo: ${a.preparo}</p></div>`).join('')}`,
+hist:()=>`<h2>Histórico de cuidados</h2>${S.hist.map(h=>`<div class="card"><b>${hm(h.min)}, ${h.autor}</b><p>${esc(h.txt)}</p>${h.ret?'<p><b>Retificado.</b> O registro original foi mantido.</p>':h.med!=null&&agora()-h.min<=120?`<button data-a="retificar" data-id="${h.id}">Retificar com justificativa</button>`:''}</div>`).join('')}`,
+familia:()=>{const i=S.idoso;return `<h2>Ficha clínica e relatório</h2>${ficha()}<label>Período<select id="periodo">${[7,15,30,90].map(p=>`<option value="${p}" ${p==S.periodo?'selected':''}>Últimos ${p} dias</option>`).join('')}</select></label>
+<div class="card"><h3>Relatório de ${esc(i.nome)}</h3><p>Adesão aos medicamentos: <b>${S.adesao[S.periodo]}%</b> (dado de demonstração)</p><h3>Sinais vitais recentes</h3>${S.sinais.map(s=>`<p>${s.quando}: ${esc(s.v)}</p>`).join('')}<h3>Intercorrências e registros de hoje</h3>${S.hist.map(h=>`<p>${hm(h.min)}, ${h.autor}: ${esc(h.txt)}</p>`).join('')}</div>
+<button class="pri" data-a="imprimir">Imprimir ou salvar PDF</button>
+${admin()?`<button data-a="link">Gerar link para profissional</button>${S.link?`<div class="card aviso">Link fictício: amparo.exemplo/r/${S.link}<br>Expira em 24 horas.<button data-a="revogar">Revogar link</button></div>`:''}<h2>Rede de cuidado</h2>${S.rede.map((r,n)=>`<div class="card"><h3>${r.nome}</h3><p>${r.papel}</p>${r.papel==='Administrador'?'':`<button data-a="titular" data-id="${n}">Tornar Administrador</button>`}<button data-a="remover" data-id="${n}">Remover da rede</button></div>`).join('')}`:''}`}};
+const ficha=()=>{const i=S.idoso;return `<div class="card alerta"><h3>${i.nome}, ${i.idade} anos</h3><p>Tipo sanguíneo: <b>${i.sangue}</b><br>Alergias: <b>${i.alergias.join(', ')}</b><br>Condições: ${i.cronicas}<br>Cartão SUS: ${i.sus}<br>Endereço: ${i.endereco}</p></div>`};
+function render(){document.body.classList.toggle('modo-idoso',S.modo);$('#perfil').value=S.perfil;$('#modo').textContent=S.modo?'Desativar Modo Idoso':'Ativar Modo Idoso';$('#modo').setAttribute('aria-pressed',S.modo);$('#relogio').textContent='Horário da demonstração: '+hm(agora());
+const abas=[['hoje','💊 Remédios'],['rotina','✅ Rotina'],['hist','🕘 Histórico'],['familia','📋 Ficha']].slice(0,S.perfil==='idoso'?2:4);if(!abas.some(a=>a[0]===S.aba))S.aba='hoje';
+$('nav').innerHTML=abas.map(([k,l])=>`<button data-a="aba" data-id="${k}" ${k===S.aba?'aria-current="page"':''}>${l}</button>`).join('');$('#tela').innerHTML=telas[S.aba]();salvar()}
+function dose(id,st,motivo){const m=S.meds.find(m=>m.id==id),d=S.doses[id];if(d?.st==='Tomado')return aviso(`Medicamento já administrado por ${d.por} às ${d.h}`);S.doses[id]={st,motivo,por:quem(),h:hm(agora())};log(`${st}: ${m.nome} ${m.dose} (${m.hora}). ${motivo||''}`,{med:+id});aviso(`${st}: ${m.nome} ${m.dose}, às ${hm(agora())}. Para corrigir, use Retificar no Histórico${S.perfil==='idoso'?' (perfil do cuidador)':''}.`)}
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const grupos={dipirona:['dipirona','metamizol','novalgina'],aas:['aas','acetilsalicilico','aspirina']};
+function cadastrar(){const v=i=>$('#f-'+i).value.trim();if(!v('nome')||!v('principio')||!v('dose')||!v('hora'))return aviso('Preencha nome, princípio ativo, dosagem e horário.'),'manter';
+const m={id:Date.now(),critico:$('#f-critico').checked};['nome','principio','dose','via','dur','cor','hora'].forEach(i=>m[i]=v(i));
+if(m.critico&&!admin())return aviso('Só o Administrador Familiar altera medicamentos de uso contínuo.');
+const txt=norm(m.nome+' '+m.principio),al=S.idoso.alergias.find(a=>(grupos[norm(a)]||[norm(a)]).some(x=>new RegExp('\\b'+x+'\\b').test(txt)));
+const gravar=()=>{S.meds.push(m);log(`Cadastrado: ${m.nome} ${m.dose}${al?' com ciência da alergia a '+al:''}`);aviso('Medicamento salvo.')};
+if(al)modal(`<div class="card alerta" role="alert"><h2>Alerta de alergia: ${al}</h2><p>A ficha de Dona Helena registra essa alergia. Confirme com um profissional de saúde antes de usar.</p><label><input type="checkbox" id="ciente">Estou ciente e assumo o registro</label></div>`,()=>{if(!$('#ciente').checked)return false;gravar()});else{gravar();render()}}
+const acoes={
+aba:id=>S.aba=id,fechaToast:()=>($('#toast').innerHTML='','manter'),ouvir:()=>(falar(lembrete()),'manter'),
+tomar:id=>pode()&&dose(id,'Tomado'),adiar:id=>pode()&&dose(id,'Adiado'),
+nao:id=>pode()&&modal('<label>Justificativa<textarea id="just"></textarea></label>',()=>{const j=$('#just').value.trim();if(!j)return false;dose(id,'Não administrado',j)}),
+excluir:id=>modal('<p>Excluir este medicamento? O histórico será mantido.</p>',()=>{const m=S.meds.find(m=>m.id==id);S.meds=S.meds.filter(x=>x!==m);log('Medicamento excluído: '+m.nome)}),
+cadastrar:()=>pode()&&cadastrar(),
+tarefa:id=>{if(!pode())return;const t=S.tarefas[id];t.status=t.status==='Pendente'?'Em andamento':'Concluído';log(`${t.txt}: ${t.status}`)},
+sinais:()=>{if(!pode())return;const p=$('#pa').value.trim(),g=$('#gl').value;if(!p&&!g)return aviso('Informe a pressão ou a glicemia.');const v=[p&&'Pressão '+p,g&&'glicemia '+g].filter(Boolean).join(', ');S.sinais.push({quando:'Hoje '+hm(agora()),v});log(v);aviso('Registrado: '+v)},
+retificar:id=>pode()&&modal('<label>Justificativa da retificação<textarea id="just"></textarea></label>',()=>{const j=$('#just').value.trim();if(!j)return false;const h=S.hist.find(h=>h.id==id);h.ret=true;if(!S.hist.some(x=>x.med===h.med&&x.id>h.id&&!x.ret))delete S.doses[h.med];log(`Retificação de "${h.txt}" Motivo: ${j}`)}),
+imprimir:()=>print(),link:()=>S.link=Math.random().toString(36).slice(2,8),revogar:()=>S.link=null,
+titular:n=>{S.rede[n].papel='Administrador';log(S.rede[n].nome+' agora é Administrador')},
+remover:n=>{const r=S.rede[n];if(r.papel==='Administrador'&&S.rede.filter(x=>x.papel==='Administrador').length<2)return aviso('Não é possível remover o único Administrador. Transfira a titularidade antes.');modal(`<p>Remover ${r.nome} da rede?</p>`,()=>{S.rede.splice(n,1);log(r.nome+' removido da rede')})},
+modo:()=>S.modo=!S.modo,
+sos:()=>modal(`<h2>Emergência</h2><a class="btn sos" href="tel:192">Ligar SAMU 192</a><a class="btn" href="tel:193">Ligar Bombeiros 193</a><a class="btn" href="tel:+5561900000000">Ligar para Carlos (número fictício)</a>${ficha()}`),
+restaurar:()=>modal('<p>Restaurar os dados de demonstração?</p>',()=>{try{localStorage.removeItem(K)}catch{}location.reload()})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(acoes[a](b.dataset.id)==='manter')return;if(!$('#dlg').open&&a!=='imprimir')render()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='perfil'){S.perfil=t.value;S.modo=t.value==='idoso';S.aba='hoje';$('#toast').innerHTML=''}else if(t.id==='periodo')S.periodo=+t.value;else if(t.dataset.resp){S.tarefas[t.dataset.resp].resp=t.value;log('Tarefa atribuída a '+t.value)}else return;render()});
+render();
+</script></body></html>
